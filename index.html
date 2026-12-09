@@ -277,7 +277,7 @@ table.t{width:100%;border-collapse:collapse}
       <div class="kpi" style="border-top-color:var(--c0)"><div class="k">Activadas ≤30 d<span class="info" tabindex="0" data-tip="Cuentas que hicieron su primera transacción con Fudo Pagos en el mes elegido, a 30 días o menos de entrar a Bienvenida (FP+SaaS). Cada una suma $15.000.">i</span></div><div class="v" id="kAct">–</div><div class="s">en el mes</div></div>
       <div class="kpi" style="border-top-color:var(--c1)"><div class="k">% activación<span class="info" tabindex="0" data-tip="De las cuentas cuyo plazo de 30 días termina en el mes elegido, qué porcentaje activó dentro del plazo. Es de referencia: no cambia el cobro.">i</span></div><div class="v" id="kPct">–</div><div class="s"><span id="kVencAct">–</span> de <span id="kVenc">–</span> que vencen</div></div>
       <div class="kpi" style="border-top-color:var(--c2)"><div class="k">Cobro estimado<span class="info r" tabindex="0" data-tip="Activadas ≤30 d del mes × $15.000 por terminal activa. Sin escalones.">i</span></div><div class="v" id="kPago">–</div><div class="s">$15.000 por terminal activa</div></div>
-      <div class="kpi" style="border-top-color:var(--c3)"><div class="k">Para contactar<span class="info r" tabindex="0" data-tip="Cuentas en onboarding que todavía no transaccionaron y tienen documentación pendiente, registro a modificar o están listas para activar. El número grande son las que siguen dentro de los 30 días; el total suma las vencidas.">i</span></div><div class="v" id="kCont">–</div><div class="s">en plazo · <span id="kContTot">–</span> total</div></div>
+      <div class="kpi" style="border-top-color:var(--c3)"><div class="k">Para contactar<span class="info r" tabindex="0" data-tip="Cuentas sin primera transacción con el ticket de Fudo Pagos abierto (cualquier etapa salvo Activado y Perdido), aunque el ticket de onboarding esté cerrado. El número grande son las que siguen dentro de los 30 días; el total suma las vencidas.">i</span></div><div class="v" id="kCont">–</div><div class="s">en plazo · <span id="kContTot">–</span> total</div></div>
     </div>
     <div class="grid2">
       <div class="card"><h2>Activaciones por día<span class="info" tabindex="0" data-tip="Cuántas cuentas hicieron su primera transacción cada día del mes, dentro de sus 30 días. Tocá una barra para ver qué cuentas son.">i</span></h2><div class="chart" id="cDiario"></div><div id="lDiario"></div></div>
@@ -312,13 +312,13 @@ table.t{width:100%;border-collapse:collapse}
   <!-- OPERATIVO -->
   <section id="operativo" hidden>
     <div class="card">
-      <h2>Cuentas para contactar<span class="info" tabindex="0" data-tip="Cuentas en onboarding sin primera transacción con documentación pendiente, registro a modificar o listas para activar. La barra las separa según los días que les quedan del plazo de 30.">i</span></h2>
+      <h2>Cuentas para contactar<span class="info" tabindex="0" data-tip="Cuentas sin primera transacción con el ticket de Fudo Pagos abierto (cualquier etapa salvo Activado y Perdido). La barra las separa según los días que les quedan del plazo de 30.">i</span></h2>
       <div class="strip-head"><div class="strip-total" id="sTotal">–</div><div class="legend" id="sTipos" style="margin:0"></div></div>
       <div class="strip" id="sStrip" role="img" aria-label="Cuentas para contactar según días que les quedan"></div>
       <div class="legend" id="sLegend"></div>
     </div>
     <div class="card" style="margin-top:12px">
-      <h2>Pendientes de activar según días desde el inicio<span class="info" tabindex="0" data-tip="Cuentas en onboarding sin primera transacción (sin contar las perdidas en Fudo Pagos), según los días desde que entraron a Bienvenida. La línea roja marca los 30 días. Tocá una barra para filtrar la lista.">i</span></h2>
+      <h2>Pendientes de activar según días desde el inicio<span class="info" tabindex="0" data-tip="Las mismas cuentas pendientes, según los días desde que entraron a Bienvenida. La línea roja marca los 30 días. Tocá una barra para filtrar la lista.">i</span></h2>
       <div class="legend" id="pdLegend" style="margin:0 0 8px"></div>
       <div class="chart" id="cPend"></div>
     </div>
@@ -326,7 +326,7 @@ table.t{width:100%;border-collapse:collapse}
     <div class="cont">
       <div class="tablebox"><table class="t"><thead><tr>
         <th>Cuenta</th><th>Ejecutivo</th>
-        <th>Pendiente<span class="info" tabindex="0" data-tip="Qué le falta a la cuenta: carga de documentos, registro a modificar (Fudo Pagos pidió corregir datos) o lista para activar (KYB aprobado y terminal entregada).">i</span></th>
+        <th>Pendiente<span class="info" tabindex="0" data-tip="Etapa actual del ticket de Fudo Pagos. «Listo para activar» incluye las que tienen KYB aprobado y terminal entregada.">i</span></th>
         <th>Etapa OB<span class="info" tabindex="0" data-tip="Etapa actual del ticket en el pipeline de Onboarding.">i</span></th>
         <th>Inicio<span class="info" tabindex="0" data-tip="Fecha de entrada a Bienvenida (FP+SaaS). Desde acá se cuentan los 30 días.">i</span></th>
         <th class="n">Quedan<span class="info r" tabindex="0" data-tip="Días que le quedan del plazo de 30 para hacer la primera transacción.">i</span></th>
@@ -364,7 +364,7 @@ table.t{width:100%;border-collapse:collapse}
       <li>Activación = primera transacción con Fudo Pagos, a ≤30 días del ingreso a Bienvenida (FP+SaaS). Cuenta para el mes de la transacción.</li>
       <li>Cobro = $15.000 por cada terminal activa en plazo con transacción en el mes, sin escalones.</li>
       <li>% = cuentas cuyo plazo vence en el mes que activaron a tiempo (solo referencia).</li>
-      <li>Para contactar = en onboarding, sin transacción, con Fudo Pagos en «Seguimiento – carga de documentos» o «Registro a modificar», o lista para activar (KYB aprobado y terminal entregada).</li>
+      <li>Para contactar = sin primera transacción y con el ticket de Fudo Pagos en cualquier etapa salvo Activado o Perdido, aunque el ticket de onboarding esté cerrado. La etapa sale del pipeline de Fudo Pagos.</li>
       <li>Los datos se actualizan desde HubSpot cada 15 minutos (8 a 21 h) o con «Actualizar desde HubSpot» en el menú.</li>
     </ul>
   </details>
@@ -414,7 +414,7 @@ const HSM = {
   listo: "Hola {nombre}, te escribimos del equipo de Onboarding de Fudo.\n\n¡Tu terminal de Fudo Pagos para {cuenta} ya está lista! Aprobamos tu documentación y la terminal ya fue entregada.\n\nHacé tu primer cobro con la terminal y empezá a vender con Fudo Pagos. Si necesitás ayuda para configurarla, respondé este mensaje y te acompañamos.",
   docs: "Hola {nombre}, te escribimos del equipo de Onboarding de Fudo.\n\nPara activar Fudo Pagos en {cuenta} nos falta completar tu documentación. Cuando puedas, cargala o corregila así avanzamos con la activación de tu terminal.\n\nSi tenés dudas, respondé este mensaje y te ayudamos."
 };
-const PEND_COLOR = { "Carga de documentos": COLORS[1], "Registro a modificar": COLORS[3], "Listo para activar": COLORS[2] };
+const PEND_COLOR = { "Carga de documentos": COLORS[4], "Registro a modificar": COLORS[3], "Listo para activar": COLORS[2], "Otra etapa de FP": COLORS[1] };
 const PLAZO_COLOR = { "Vencen en 7 días o menos": "var(--bad)", "Vencen en 8 a 30 días": "var(--warn)", "Fuera de plazo": "var(--muted)" };
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -438,12 +438,17 @@ const money = (v) => v == null ? "—" : "$" + Math.round(v).toLocaleString("es-
 const int = (v) => v == null ? "—" : Math.round(v).toLocaleString("es-AR");
 const enOnboarding = (t) => !CERRADAS_OB.includes((t.etapa_onboarding || "").toLowerCase());
 const enPlazo = (t) => !!t.primera_tx && dias(t.ingreso, t.primera_tx) <= VENTANA;
+// Cuenta pendiente de activar: sin primera transacción y con el ticket de Fudo Pagos en una etapa abierta
+// (todo menos Activado y las perdidas), sin importar la etapa del ticket de onboarding.
+const fpAbierta = (t) => !!t.etapa_fp && !/perdid|^activad/i.test(t.etapa_fp.trim());
+const esPendiente = (t) => !t.primera_tx && fpAbierta(t);
 const tipoPend = (t) => {
-  const e = (t.etapa_fp || "").toLowerCase();
-  if (e === "seguimiento - carga de documentos") return "Carga de documentos";
+  if (!esPendiente(t)) return null;
+  const e = (t.etapa_fp || "").toLowerCase().trim();
+  if (e.includes("carga de documentos")) return "Carga de documentos";
   if (e === "registro a modificar") return "Registro a modificar";
   if (t.listo) return "Listo para activar";
-  return null;
+  return "Otra etapa de FP";
 };
 const diaBucket = (t, hoy) => { const x = Math.max(0, dias(t.ingreso, hoy)); return x > 45 ? "+45" : String(x); };
 const digitos = (tel) => {
@@ -463,7 +468,7 @@ function liquidar(v, mes) {
   const venc = v.filter((t) => { const f = addDias(t.ingreso, VENTANA); return f >= ini && f <= fin; });
   const vencAct = venc.filter(enPlazo).length;
   const p = venc.length ? Math.round((vencAct / venc.length) * 1000) / 10 : 0;
-  const cont = v.filter((t) => enOnboarding(t) && !t.primera_tx && tipoPend(t));
+  const cont = v.filter(esPendiente);
   const hoy = hoyISO();
   return { activadas_mes: act, vencen: venc.length, vencen_activadas: vencAct, pct: p, pago: act * VALOR,
     a_contactar: cont.length, a_contactar_en_plazo: cont.filter((t) => dias(t.ingreso, hoy) <= VENTANA).length };
@@ -552,12 +557,12 @@ function activadasMes() {
     .map((t) => ({ ...t, dias: dias(t.ingreso, t.primera_tx) }))
     .sort((a, b) => d3.descending(a.primera_tx, b.primera_tx));
 }
-function pendientesBase() { return filtrados().filter((t) => enOnboarding(t) && !t.primera_tx && tipoPend(t)); }
+function pendientesBase() { return filtrados().filter(esPendiente); }
 function contactar() {
   const hoy = hoyISO(), q = st.q.trim().toLowerCase();
   return filtrados()
     .filter((t) => !q || (t.cuenta || "").toLowerCase().includes(q) || (t.ticket_id || "").includes(q))
-    .filter((t) => enOnboarding(t) && !t.primera_tx && (st.dia ? !/perdid/i.test(t.etapa_fp || "") && diaBucket(t, hoy) === st.dia : tipoPend(t)))
+    .filter((t) => esPendiente(t) && (!st.dia || diaBucket(t, hoy) === st.dia))
     .map((t) => { const d = dias(t.ingreso, hoy); return { ...t, pendiente: tipoPend(t), dias: d, quedan: VENTANA - d }; })
     .sort((a, b) => (a.quedan < 0) - (b.quedan < 0) || (a.quedan < 0 ? b.quedan - a.quedan : a.quedan - b.quedan));
 }
@@ -640,7 +645,7 @@ function renderDiario() {
 }
 function renderPend() {
   const box = $("cPend"), hoy = hoyISO(), tope = 45;
-  const v = filtrados().filter((t) => enOnboarding(t) && !t.primera_tx && !/perdid/i.test(t.etapa_fp || ""));
+  const v = filtrados().filter(esPendiente);
   const rows = [];
   for (let d = 0; d <= tope + 1; d++) {
     const enDia = v.filter((t) => { const x = Math.max(0, dias(t.ingreso, hoy)); return d > tope ? x > tope : x === d; });
@@ -649,7 +654,7 @@ function renderPend() {
     rows.push({ dias: d > tope ? "+" + tope : String(d), doc_registro: doc, listo, otras: enDia.length - doc - listo, cuentas: enDia.length });
   }
   const colors = { doc_registro: COLORS[3], listo: COLORS[2], otras: COLORS[1] };
-  $("pdLegend").replaceChildren(...[["Documentación o registro pendiente", colors.doc_registro, "doc_registro"], ["Listo para activar", colors.listo, "listo"], ["Otra etapa de Fudo Pagos", colors.otras, "otras"]].map(([lab, col, f]) => {
+  $("pdLegend").replaceChildren(...[["Documentación o registro pendiente", colors.doc_registro, "doc_registro"], ["Listo para activar", colors.listo, "listo"], ["Otra etapa de FP", colors.otras, "otras"]].map(([lab, col, f]) => {
     const c = el("span", "chip"); const i = el("i"); i.style.background = col; c.append(i, lab + " ", el("b", null, int(d3.sum(rows, (r) => r[f])))); return c;
   }), (() => { const c = el("span", "chip"); const i = el("i"); i.style.background = "var(--bad)"; c.append(i, "Línea: 30 días"); return c; })());
   if (!v.length) { vacio(box, "Sin cuentas pendientes de activar."); return; }
@@ -743,7 +748,7 @@ function renderOperativo() {
   const v = pendientesBase(), hoy = hoyISO();
   const q = (t) => VENTANA - dias(t.ingreso, hoy);
   const plazo = [["Vencen en 7 días o menos", v.filter((t) => q(t) >= 0 && q(t) <= 7).length], ["Vencen en 8 a 30 días", v.filter((t) => q(t) > 7).length], ["Fuera de plazo", v.filter((t) => q(t) < 0).length]];
-  const tipos = ["Carga de documentos", "Registro a modificar", "Listo para activar"].map((k) => [k, v.filter((t) => tipoPend(t) === k).length]);
+  const tipos = ["Listo para activar", "Carga de documentos", "Registro a modificar", "Otra etapa de FP"].map((k) => [k, v.filter((t) => tipoPend(t) === k).length]);
   $("sTotal").replaceChildren(int(v.length), el("small", null, "cuentas con pendientes"));
   const tot = v.length || 1;
   $("sStrip").replaceChildren(...plazo.map(([k, n]) => { const s = el("span"); s.style.width = (n / tot * 100) + "%"; s.style.background = PLAZO_COLOR[k]; s.title = k + ": " + n; return s; }));
@@ -753,7 +758,7 @@ function renderOperativo() {
   // filtro de días
   const fd = $("fDia"); fd.replaceChildren();
   if (st.dia) {
-    const c = el("span", "chip", st.dia.startsWith("+") ? "Iniciadas hace más de 45 días" : "Iniciadas hace " + st.dia + (st.dia === "1" ? " día" : " días") + " · todas las pendientes de activar");
+    const c = el("span", "chip", st.dia.startsWith("+") ? "Iniciadas hace más de 45 días" : "Iniciadas hace " + st.dia + (st.dia === "1" ? " día" : " días") + "");
     const b = el("button", "x", "×"); b.type = "button"; b.setAttribute("aria-label", "Quitar filtro de días"); b.onclick = () => { st.dia = ""; renderOperativo(); };
     c.append(b); fd.append(c);
   }
@@ -765,7 +770,7 @@ function renderOperativo() {
     if (r.quedan < 0) tr.classList.add("out");
     if (r.ticket_id === st.ticket) tr.classList.add("sel");
     cell(tr, r.cuenta, "acc"); cell(tr, r.ejecutivo);
-    cell(tr, badge(r.pendiente || r.etapa_fp || "Sin etapa FP", r.pendiente ? PEND_COLOR[r.pendiente] : "var(--muted)"));
+    cell(tr, badge(r.pendiente === "Otra etapa de FP" ? r.etapa_fp : r.pendiente, PEND_COLOR[r.pendiente] || "var(--muted)"));
     cell(tr, r.etapa_onboarding || "—"); cell(tr, fecha(r.ingreso));
     cell(tr, el("span", "days " + (r.quedan < 0 ? "" : r.quedan <= 7 ? "hot" : "mid"), r.quedan < 0 ? "vencida" : r.quedan + " d"), "n");
     cell(tr, r.ticket_id);
