@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Activación de terminales CS - Onboarding</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+:root{
+  --bg:#F5F5F6; --surface:#FFFFFF; --surface-2:#FAFAFA; --ink:#2B2B2B; --ink-2:#555559; --ink-3:#8A8A90;
+  --line:#E6E6E9; --brand:#F26B21; --brand-ink:#FFFFFF; --brand-soft:#FFF0E6; --brand-dark:#D4561A; --head:#2B2B2B;
+  --c0:#F26B21; --c1:#3C7DE0; --c2:#1C9A6B; --c3:#6A4BC4; --c4:#E0A21B;
+  --ok:#1C9A6B; --warn:#C98A0B; --bad:#D2493F; --muted:#B8BCC6; --wa:#25A366;
+  color-scheme: light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14.5px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 20px 40px}
+.muted{color:var(--ink-3)}
+.small{font-size:12.5px}
+
+/* Login */
+.login{max-width:440px;margin:12vh auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px 28px;text-align:center;border-top:4px solid var(--brand)}
+.login h1{font-size:24px;margin:0 0 6px}
+.login p{color:var(--ink-2);margin:0 0 22px}
+.login-form{display:flex;flex-direction:column;gap:6px;text-align:left}
+.login-form .lbl{font-size:13px;font-weight:600;color:var(--ink-2)}
+.login-form input{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:999px;padding:12px 22px;font-weight:600;cursor:pointer;font-size:15px}
+.gbtn:hover{background:var(--brand-dark)}
+.login-err{color:var(--bad);min-height:1.2em;margin:8px 0 0!important;font-size:14px}
+
+/* Header */
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin:0 0 16px;background:var(--head);color:#fff;border-radius:14px;padding:18px 20px;border-bottom:4px solid var(--brand)}
+header.top h1{font-size:25px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:#D6D6DA;margin:4px 0 0;font-size:13.5px}
+.top-right{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#D6D6DA}
+.filters select{background:#3A3A3D;color:#fff;border:1px solid #5A5A5E;border-radius:8px;padding:7px 10px;min-width:170px}
+.menu-wrap{position:relative}
+.hamb{display:inline-flex;align-items:center;gap:10px;background:transparent;color:#fff;border:1px solid #5A5A5E;border-radius:999px;padding:7px 14px 7px 12px;cursor:pointer;font-weight:600;height:38px}
+.hamb:hover,.hamb[aria-expanded="true"]{border-color:#fff}
+.bars{display:inline-flex;flex-direction:column;gap:3px}.bars i{display:block;width:16px;height:2px;border-radius:2px;background:currentColor}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:250px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;z-index:15}
+.menu-head{display:flex;flex-direction:column;padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13px}
+.menu-head span{color:var(--ink-3)}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;cursor:pointer;font-weight:500;font-size:14px}
+.menu button:hover{background:var(--brand-soft)}
+.menu button:disabled{opacity:.5;cursor:default}
+.menu-sep{height:1px;background:var(--line);margin:4px 0}
+.fresh{font-size:12px;color:#BDBDC2;width:100%;text-align:right}
+@media (max-width:640px){.hamb-name{display:none}.filters select{min-width:0}}
+
+.banner{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--surface);padding:10px 14px;border-radius:8px;margin-bottom:12px}
+.banner.err{border-left-color:var(--bad)}
+
+/* Paneles */
+.mtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:16px}
+.mtab{appearance:none;border:0;background:transparent;border-radius:10px;padding:10px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.mtab b{font-size:15px}.mtab small{font-size:12.5px;color:var(--ink-3)}
+.mtab:hover{background:var(--surface-2)}
+.mtab.on{background:var(--ink);color:#fff}.mtab.on small{color:#D6D6DA}
+@media (max-width:560px){.mtabs{grid-template-columns:1fr}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 12px}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 16px;font-weight:600;cursor:pointer}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* KPIs y tarjetas */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;border-top:4px solid var(--line)}
+.kpi .k{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.kpi .v{font-size:28px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.kpi .s{font-size:12.5px;color:var(--ink-2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-bottom:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.card h2,.h2{font-size:14.5px;font-weight:700;margin:0 0 8px}
+.chart{position:relative;min-height:200px}
+.chart svg{display:block;overflow:visible}
+.chart text{fill:var(--ink-3);font-size:11.5px;font-family:inherit}
+.chart .val{fill:var(--ink);font-weight:600}
+.chart .domain,.chart .tick line{stroke:#D5D7DD}
+.chart .gridl line{stroke:#EEF0F3}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:10px;padding:6px 10px;font-size:12.5px;white-space:nowrap;z-index:3;opacity:0}
+.tip div:first-child{font-weight:700}
+.empty{color:var(--ink-3);text-align:center;padding:22px 10px;margin:0}
+
+/* Ícono de ayuda */
+.info{position:relative;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid currentColor;font-size:10px;font-weight:700;font-style:normal;margin-left:5px;cursor:help;opacity:.55;vertical-align:middle;line-height:1}
+.info:hover,.info:focus-visible{opacity:1;outline:none}
+.info::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:-8px;width:max-content;max-width:260px;white-space:normal;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:400;line-height:1.4;text-align:left;z-index:20;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s}
+.info:hover::after,.info:focus-visible::after{opacity:1;visibility:visible}
+.info.r::after{left:auto;right:-8px}
+
+/* Tablas */
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+table.t{width:100%;border-collapse:collapse}
+.t th{font-size:12px;font-weight:600;color:var(--ink-3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.t td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.t .n{text-align:right}
+.t td.acc{font-weight:600}
+.t tr.total td{font-weight:700}
+.t tr.out td{color:var(--ink-3)}
+.t tbody tr.click{cursor:pointer}
+.t tbody tr.click:hover td{background:var(--surface-2)}
+.t tbody tr.sel td{background:var(--brand-soft)}
+.t tbody tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--brand)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.badge i,.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.days{font-weight:700}.days.hot{color:var(--bad)}.days.mid{color:var(--warn)}.days.ok{color:var(--ok)}
+.h-tbl{margin:18px 0 8px}
+
+/* Franja */
+.strip-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.strip-total{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.strip-total small{font-size:14px;font-weight:500;color:var(--ink-2);margin-left:6px}
+.strip{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--surface-2)}
+.strip span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:500;background:var(--surface)}
+.chip b{font-weight:700}
+.chipbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.x{appearance:none;border:0;background:none;color:var(--ink-3);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.search{margin-left:auto;min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+
+/* Desplegable de barras */
+.drill{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.drill-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.drill-box{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.drill .t td,.drill .t th{padding:6px 10px;font-size:12.5px}
+
+/* Lista + detalle */
+.cont{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:12px;align-items:start}
+.detail{position:sticky;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-height:calc(100vh - 24px);overflow:auto}
+.detail-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.detail-head h3{margin:0;font-size:19px;line-height:1.2}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0 12px}
+.fact{background:var(--surface);padding:8px 10px}
+.fact .k{font-size:12px;color:var(--ink-3)}
+.fact .v{font-weight:700;word-break:break-word}
+.sub-h{font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+.motivo{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.motivo-h{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}
+.motivo-k{font-size:12px;color:var(--ink-3)}
+.motivo-t{font-weight:600;line-height:1.4;margin-top:2px;white-space:pre-wrap}
+.lnk{display:inline-block;margin-top:6px;font-weight:600;font-size:12.5px;color:var(--brand-dark)}
+.contact{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.contact .nm{font-weight:600}
+.contact .ph{font-size:12.5px;color:var(--ink-2);word-break:break-all}
+.contact .ic{font-size:12px;color:var(--ink-3);margin-top:2px}
+.contact .ic.ok{color:var(--ok)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.call{display:inline-flex;align-items:center;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;text-decoration:none;color:#fff;background:var(--brand)}
+.mini{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-weight:600;font-size:12.5px;text-decoration:none;color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.btn-link{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:12.5px;text-decoration:none;color:var(--ink);background:var(--surface-2)}
+.btn-link:hover{border-color:var(--ink-3)}
+.nota{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;background:var(--surface-2)}
+.nota h4,.msg h4{margin:0 0 2px;font-size:14.5px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts span{display:inline-block;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer}
+.opts input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opts input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.nota textarea{width:100%;min-height:70px;resize:vertical;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.btn{appearance:none;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:12.5px;background:var(--ink);color:#fff;cursor:pointer;flex:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.light{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.estado{font-size:12.5px;font-weight:600}
+.estado.ok{color:var(--ok)}.estado.err{color:var(--bad)}.estado.wait{color:var(--ink-3)}
+.hist{list-style:none;margin:8px 0 0;padding:0}
+.hist li{border-left:2px solid var(--line);padding:2px 0 10px 12px;font-size:12.5px}
+.hist .when{color:var(--ink-3)}
+.hist .what{font-weight:600}
+.hist .nt{white-space:pre-wrap;color:var(--ink-2)}
+.msg{border:1.5px solid var(--wa);border-radius:12px;overflow:hidden;margin-top:12px;background:var(--surface)}
+.msg-head{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#E9F7EF;border-bottom:1px solid #CDEBD9}
+.msg-head p{margin:0;font-size:12.5px;color:#2E6B52}
+.msg-ico{flex:none;width:30px;height:30px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center}
+.msg-opts{display:grid;gap:6px;padding:10px 12px 0}
+.msg-chk{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12.5px}
+.msg-chk input{accent-color:var(--wa);margin-top:3px}
+.msg-chk b{display:block;font-size:14px}.msg-chk small{display:block;color:var(--ink-3)}
+.msg-chk:has(input:checked){border-color:var(--wa);background:#F1FAF5}
+.msg-prev{padding:10px 12px 0}
+.msg-prev p{margin:0 0 6px;font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.bubble{background:#E3F5EA;border-radius:10px 10px 10px 2px;padding:10px 12px;font-size:12.5px;line-height:1.45;white-space:pre-wrap}
+.bubble.empty{background:var(--surface-2);color:var(--ink-3)}
+.msg .foot{padding:10px 12px;margin:0}
+.btn.wa{background:var(--wa)}
+.aviso{margin:0;padding:0 12px 10px;font-size:12.5px;color:var(--warn);font-weight:600}
+@media (max-width:900px){.cont{grid-template-columns:1fr}.detail{position:static;order:-1;max-height:none}.search{margin-left:0;width:100%}}
+
+.reglas{margin-top:22px;font-size:12.5px;color:var(--ink-3)}
+.reglas summary{cursor:pointer;font-weight:600}
+.reglas li{line-height:1.5}
+
+/* Modales */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;padding:16px;background:rgba(10,10,10,.4)}
+.modal.open{display:flex}
+.modal .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;width:min(600px,100%);max-height:85vh;overflow:auto;padding:20px}
+.modal h2{margin:0 0 6px;font-size:20px}
+.team-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.team-add input,.team-add select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.team-add .full{grid-column:1/-1}
+.pw-row{display:flex;gap:6px}.pw-row input{flex:1}
+.team-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.team-row .acts{justify-content:flex-end}
+@media (max-width:640px){.team-add{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.toast.show{opacity:1}
+.skel{height:14px;border-radius:4px;background:linear-gradient(90deg,var(--surface-2),var(--line),var(--surface-2));background-size:200% 100%;animation:sh 1.2s linear infinite;margin:8px 0}
+@keyframes sh{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" hidden>
+  <h1>Activación de terminales CS</h1>
+  <p id="loginMsg">Ingresá con tu usuario del equipo de CS.</p>
+  <form id="loginForm" class="login-form">
+    <label class="lbl" for="lEmail">Mail</label>
+    <input id="lEmail" type="email" autocomplete="username" placeholder="nombre@fu.do" required>
+    <label class="lbl" for="lPass">Contraseña</label>
+    <input id="lPass" type="password" autocomplete="current-password" required>
+    <button class="gbtn" id="btnLogin" type="submit">Ingresar</button>
+    <p class="login-err" id="loginErr" role="alert"></p>
+  </form>
+  <p style="margin-top:8px"><button class="btn light" id="btnLogout2" type="button" hidden>Usar otra cuenta</button></p>
+</div>
+
+<div id="appView" hidden>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Activación de terminales CS - Onboarding</h1>
+      <p class="sub">Fudo Pagos · activaciones en ≤30 días · Argentina</p>
+    </div>
+    <div class="top-right">
+      <div class="filters">
+        <label>Mes<select id="fMes" aria-label="Mes de liquidación"></select></label>
+        <label>Ejecutivo<select id="fEj" aria-label="Ejecutivo"></select></label>
+      </div>
+      <div class="menu-wrap">
+        <button class="hamb" id="btnMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Abrir menú"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="hamb-name" id="whoMe"></span></button>
+        <div class="menu" id="menu" role="menu" hidden>
+          <div class="menu-head"><b id="menuName"></b><span id="menuMail"></span></div>
+          <button type="button" role="menuitem" id="btnRefresh">Actualizar desde HubSpot</button>
+          <button type="button" role="menuitem" id="btnEquipo" hidden>Equipo y usuarios</button>
+          <div class="menu-sep" role="separator"></div>
+          <button type="button" role="menuitem" id="btnPw">Cambiar contraseña</button>
+          <button type="button" role="menuitem" id="btnLogout">Salir</button>
+        </div>
+      </div>
+      <div class="fresh" id="fresh"></div>
+    </div>
+  </header>
+  <div id="banners"></div>
+
+  <nav class="mtabs" role="tablist" aria-label="Paneles">
+    <button type="button" class="mtab on" data-main="seguimiento" role="tab" aria-selected="true"><b>Panel de seguimiento</b><small>Activaciones, % y liquidación</small></button>
+    <button type="button" class="mtab" data-main="operativo" role="tab" aria-selected="false"><b>Panel operativo</b><small>Cuentas para contactar, llamados, notas y HSM</small></button>
+  </nav>
+
+  <!-- SEGUIMIENTO -->
+  <section id="seguimiento">
+    <div class="kpis">
+      <div class="kpi" style="border-top-color:var(--c0)"><div class="k">Activadas ≤30 d<span class="info" tabindex="0" data-tip="Cuentas que hicieron su primera transacción con Fudo Pagos en el mes elegido, a 30 días o menos de entrar a Bienvenida (FP+SaaS). Cada una suma $15.000.">i</span></div><div class="v" id="kAct">–</div><div class="s">en el mes</div></div>
+      <div class="kpi" style="border-top-color:var(--c1)"><div class="k">% activación<span class="info" tabindex="0" data-tip="De las cuentas cuyo plazo de 30 días termina en el mes elegido, qué porcentaje activó dentro del plazo. Es de referencia: no cambia el cobro.">i</span></div><div class="v" id="kPct">–</div><div class="s"><span id="kVencAct">–</span> de <span id="kVenc">–</span> que vencen</div></div>
+      <div class="kpi" style="border-top-color:var(--c2)"><div class="k">Cobro estimado<span class="info r" tabindex="0" data-tip="Activadas ≤30 d del mes × $15.000 por terminal activa. Sin escalones.">i</span></div><div class="v" id="kPago">–</div><div class="s">$15.000 por terminal activa</div></div>
+      <div class="kpi" style="border-top-color:var(--c3)"><div class="k">Para contactar<span class="info r" tabindex="0" data-tip="Cuentas en onboarding que todavía no transaccionaron y tienen documentación pendiente, registro a modificar o están listas para activar. El número grande son las que siguen dentro de los 30 días; el total suma las vencidas.">i</span></div><div class="v" id="kCont">–</div><div class="s">en plazo · <span id="kContTot">–</span> total</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Activaciones por día<span class="info" tabindex="0" data-tip="Cuántas cuentas hicieron su primera transacción cada día del mes, dentro de sus 30 días. Tocá una barra para ver qué cuentas son.">i</span></h2><div class="chart" id="cDiario"></div><div id="lDiario"></div></div>
+      <div class="card"><h2>% de activación por ejecutivo<span class="info" tabindex="0" data-tip="Por ejecutivo: de sus cuentas cuyo plazo de 30 días termina en el mes, qué porcentaje activó a tiempo. Es de referencia.">i</span></h2><div class="chart" id="cPct"></div></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Vistas del seguimiento">
+      <button type="button" class="tab on" data-tab="activaciones" role="tab">Activadas del mes</button>
+      <button type="button" class="tab" data-tab="liquidacion" role="tab">Liquidación</button>
+    </nav>
+    <div id="activaciones">
+      <div class="card"><h2>Activadas ≤30 d por ejecutivo<span class="info" tabindex="0" data-tip="Cuentas de cada ejecutivo que activaron en 30 días o menos, con la primera transacción en el mes. Tocá una barra para ver qué cuentas son.">i</span></h2><div class="chart" id="cActEj"></div><div id="lActEj"></div></div>
+      <h2 class="h2 h-tbl">Cuentas que activaron en el mes<span class="info" tabindex="0" data-tip="Todas las cuentas que cuentan para el cobro del mes: hicieron su primera transacción con Fudo Pagos en el mes elegido y a 30 días o menos de su inicio. La más reciente arriba.">i</span></h2>
+      <div class="tablebox"><table class="t"><thead><tr>
+        <th>Cuenta</th><th>Ejecutivo</th>
+        <th>Inicio<span class="info" tabindex="0" data-tip="Fecha de entrada a Bienvenida (FP+SaaS). Desde acá se cuentan los 30 días.">i</span></th>
+        <th>1.ª transacción<span class="info" tabindex="0" data-tip="Fecha de la primera transacción con Fudo Pagos.">i</span></th>
+        <th class="n">Días<span class="info r" tabindex="0" data-tip="Días entre el inicio y la primera transacción. Tiene que ser 30 o menos.">i</span></th>
+        <th>Ticket</th></tr></thead><tbody id="tActivadas"></tbody></table></div>
+    </div>
+    <div id="liquidacion" hidden>
+      <div class="card"><h2>Cobro estimado por ejecutivo<span class="info" tabindex="0" data-tip="Activadas ≤30 d del ejecutivo en el mes × $15.000.">i</span></h2><div class="chart" id="cPago"></div></div>
+      <div class="tablebox" style="margin-top:12px"><table class="t"><thead><tr>
+        <th>Ejecutivo</th>
+        <th class="n">Activadas<span class="info r" tabindex="0" data-tip="Cuentas que activaron en 30 días o menos, con la primera transacción en el mes.">i</span></th>
+        <th class="n">Vencen<span class="info r" tabindex="0" data-tip="Cuentas cuyo plazo de 30 días termina en el mes elegido. Es la base del %.">i</span></th>
+        <th class="n">%<span class="info r" tabindex="0" data-tip="De las que vencen en el mes, cuántas activaron a tiempo. Solo referencia.">i</span></th>
+        <th class="n">Cobro<span class="info r" tabindex="0" data-tip="Activadas × $15.000.">i</span></th>
+      </tr></thead><tbody id="tLiq"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- OPERATIVO -->
+  <section id="operativo" hidden>
+    <div class="card">
+      <h2>Cuentas para contactar<span class="info" tabindex="0" data-tip="Cuentas en onboarding sin primera transacción con documentación pendiente, registro a modificar o listas para activar. La barra las separa según los días que les quedan del plazo de 30.">i</span></h2>
+      <div class="strip-head"><div class="strip-total" id="sTotal">–</div><div class="legend" id="sTipos" style="margin:0"></div></div>
+      <div class="strip" id="sStrip" role="img" aria-label="Cuentas para contactar según días que les quedan"></div>
+      <div class="legend" id="sLegend"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Pendientes de activar según días desde el inicio<span class="info" tabindex="0" data-tip="Cuentas en onboarding sin primera transacción (sin contar las perdidas en Fudo Pagos), según los días desde que entraron a Bienvenida. La línea roja marca los 30 días. Tocá una barra para filtrar la lista.">i</span></h2>
+      <div class="legend" id="pdLegend" style="margin:0 0 8px"></div>
+      <div class="chart" id="cPend"></div>
+    </div>
+    <div class="chipbar"><span id="fDia"></span><input type="search" class="search" id="fQ" placeholder="Buscar cuenta o ticket" aria-label="Buscar cuenta o ticket"></div>
+    <div class="cont">
+      <div class="tablebox"><table class="t"><thead><tr>
+        <th>Cuenta</th><th>Ejecutivo</th>
+        <th>Pendiente<span class="info" tabindex="0" data-tip="Qué le falta a la cuenta: carga de documentos, registro a modificar (Fudo Pagos pidió corregir datos) o lista para activar (KYB aprobado y terminal entregada).">i</span></th>
+        <th>Etapa OB<span class="info" tabindex="0" data-tip="Etapa actual del ticket en el pipeline de Onboarding.">i</span></th>
+        <th>Inicio<span class="info" tabindex="0" data-tip="Fecha de entrada a Bienvenida (FP+SaaS). Desde acá se cuentan los 30 días.">i</span></th>
+        <th class="n">Quedan<span class="info r" tabindex="0" data-tip="Días que le quedan del plazo de 30 para hacer la primera transacción.">i</span></th>
+        <th>Ticket</th></tr></thead><tbody id="tCont"></tbody></table></div>
+      <aside class="detail" id="detalle" hidden aria-label="Detalle de la cuenta">
+        <div class="detail-head"><h3 id="dNombre"></h3><button type="button" class="x" id="dCerrar" aria-label="Cerrar detalle">×</button></div>
+        <div id="dCuerpo"></div>
+        <section class="nota" aria-labelledby="notaT">
+          <h4 id="notaT">Registrar contacto</h4>
+          <p class="small muted" id="notaDest" style="margin:0"></p>
+          <div class="opts" role="radiogroup" aria-label="Resultado del contacto" id="notaRes"></div>
+          <label class="small muted" for="notaTxt" style="font-weight:600">Notas</label>
+          <textarea id="notaTxt" rows="3" placeholder="Qué dijo, compromisos, próximos pasos"></textarea>
+          <div class="foot"><span class="estado" id="notaEstado"></span><button type="button" class="btn" id="notaGuardar" disabled>Guardar nota</button></div>
+          <ul class="hist" id="notaHist"></ul>
+        </section>
+        <section class="msg" aria-labelledby="msgT">
+          <div class="msg-head"><span class="msg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg></span>
+            <div><h4 id="msgT">Enviar mensaje (HSM)</h4><p>Elegí el mensaje para mandarlo por WhatsApp a los contactos de la cuenta.</p></div></div>
+          <div class="msg-opts">
+            <label class="msg-chk"><input type="radio" name="hsm" value="listo"><span><b>Contacto para cuentas listas para activar</b><small>KYB aprobado y terminal entregada: invita a hacer la primera transacción.</small></span></label>
+            <label class="msg-chk"><input type="radio" name="hsm" value="docs"><span><b>Contacto para cuentas con documentación pendiente</b><small>Recuerda cargar o corregir la documentación de Fudo Pagos.</small></span></label>
+          </div>
+          <div class="msg-prev"><p>Vista previa del mensaje · borrador</p><div class="bubble empty" id="hsmPrev">Elegí un mensaje para ver cómo le llega al cliente.</div></div>
+          <div class="foot"><span class="small muted">Vista previa</span><button type="button" class="btn wa" id="hsmEnviar" disabled>Enviar mensaje</button></div>
+          <p class="aviso" id="hsmAviso" hidden>Vista previa: el envío de HSM todavía no está conectado. No se mandó ningún mensaje.</p>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <details class="reglas">
+    <summary>Reglas</summary>
+    <ul>
+      <li>Activación = primera transacción con Fudo Pagos, a ≤30 días del ingreso a Bienvenida (FP+SaaS). Cuenta para el mes de la transacción.</li>
+      <li>Cobro = $15.000 por cada terminal activa en plazo con transacción en el mes, sin escalones.</li>
+      <li>% = cuentas cuyo plazo vence en el mes que activaron a tiempo (solo referencia).</li>
+      <li>Para contactar = en onboarding, sin transacción, con Fudo Pagos en «Seguimiento – carga de documentos» o «Registro a modificar», o lista para activar (KYB aprobado y terminal entregada).</li>
+      <li>Los datos se actualizan desde HubSpot cada 15 minutos (8 a 21 h) o con «Actualizar desde HubSpot» en el menú.</li>
+    </ul>
+  </details>
+</div>
+</div>
+
+<div class="modal" id="teamModal" role="dialog" aria-labelledby="teamTitle">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="teamTitle">Equipo con acceso</h2><button class="x" id="teamClose" type="button" aria-label="Cerrar">×</button></div>
+    <p class="muted" style="margin:0">Si la persona ya usa Central de llamados, entra con la misma contraseña: dejá la contraseña vacía. Si no, generá una y pasásela.</p>
+    <div class="team-add">
+      <input id="tEmail" type="email" placeholder="nombre@fu.do" aria-label="Mail">
+      <input id="tNombre" type="text" placeholder="Nombre y apellido" aria-label="Nombre">
+      <select id="tRol" aria-label="Rol"><option value="ejecutivo">Ejecutivo</option><option value="lider">Líder</option></select>
+      <select id="tEjHs" aria-label="Ejecutivo en HubSpot"><option value="">Sin filtro por defecto</option></select>
+      <div class="pw-row full"><input id="tPass" type="text" placeholder="Contraseña (mín. 8, opcional si ya tiene usuario)" aria-label="Contraseña"><button class="btn light" id="tGen" type="button">Generar</button></div>
+      <button class="btn full" id="tAdd" type="button" style="padding:10px">Dar acceso</button>
+    </div>
+    <p class="muted" id="tMsg" role="status"></p>
+    <div id="teamList"></div>
+  </div>
+</div>
+<div class="modal" id="pwModal" role="dialog" aria-labelledby="pwTitle">
+  <div class="box" style="max-width:420px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="pwTitle">Cambiar contraseña</h2><button class="x" id="pwClose" type="button" aria-label="Cerrar">×</button></div>
+    <p class="muted small" style="margin:0 0 10px">Es la misma contraseña de Central de llamados.</p>
+    <form id="pwForm" class="login-form">
+      <label class="lbl" for="pw1">Nueva contraseña</label><input id="pw1" type="password" autocomplete="new-password" minlength="8" required>
+      <label class="lbl" for="pw2">Repetila</label><input id="pw2" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="gbtn" type="submit">Guardar</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+const SUPABASE_URL = "https://rgbnwwppkrcbyolegnpi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GYrQhIFtez0lF40-6oIjLw_tq9cvAfc";
+const HS_PORTAL = "5096255";
+const VALOR = 15000, VENTANA = 30;
+const COLORS = ["#F26B21", "#3C7DE0", "#1C9A6B", "#6A4BC4", "#E0A21B"];
+const CERRADAS_OB = ["finaliza ob", "no finaliza ob", "nunca respondió"];
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const RESULTADOS = ["Atendió", "No atendió", "Buzón de voz", "Número equivocado", "Respondió por WhatsApp"];
+const HSM = {
+  listo: "Hola {nombre}, te escribimos del equipo de Onboarding de Fudo.\n\n¡Tu terminal de Fudo Pagos para {cuenta} ya está lista! Aprobamos tu documentación y la terminal ya fue entregada.\n\nHacé tu primer cobro con la terminal y empezá a vender con Fudo Pagos. Si necesitás ayuda para configurarla, respondé este mensaje y te acompañamos.",
+  docs: "Hola {nombre}, te escribimos del equipo de Onboarding de Fudo.\n\nPara activar Fudo Pagos en {cuenta} nos falta completar tu documentación. Cuando puedas, cargala o corregila así avanzamos con la activación de tu terminal.\n\nSi tenés dudas, respondé este mensaje y te ayudamos."
+};
+const PEND_COLOR = { "Carga de documentos": COLORS[1], "Registro a modificar": COLORS[3], "Listo para activar": COLORS[2] };
+const PLAZO_COLOR = { "Vencen en 7 días o menos": "var(--bad)", "Vencen en 8 a 30 días": "var(--warn)", "Fuera de plazo": "var(--muted)" };
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2800); };
+const banner = (txt, kind) => { $("banners").replaceChildren(); if (txt) { const b = el("div", "banner " + (kind || ""), txt); $("banners").append(b); } };
+
+// ---------- Utilidades ----------
+const pad = (n) => String(n).padStart(2, "0");
+const hoyISO = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const mesActual = () => hoyISO().slice(0, 7);
+const mesLabel = (c) => { const [y, m] = c.split("-").map(Number); return MESES[m - 1] + " " + y; };
+const addDias = (s, n) => new Date(Date.parse(s) + n * 864e5).toISOString().slice(0, 10);
+const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const finMes = (c) => { const [y, m] = c.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+const fecha = (s) => { if (!s) return "—"; const [y, m, d] = String(s).slice(0, 10).split("-"); return d + "/" + m + "/" + y; };
+const fmtDT = (s) => s ? new Date(s).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
+const pct = (v) => v == null ? "—" : v.toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
+const money = (v) => v == null ? "—" : "$" + Math.round(v).toLocaleString("es-AR");
+const int = (v) => v == null ? "—" : Math.round(v).toLocaleString("es-AR");
+const enOnboarding = (t) => !CERRADAS_OB.includes((t.etapa_onboarding || "").toLowerCase());
+const enPlazo = (t) => !!t.primera_tx && dias(t.ingreso, t.primera_tx) <= VENTANA;
+const tipoPend = (t) => {
+  const e = (t.etapa_fp || "").toLowerCase();
+  if (e === "seguimiento - carga de documentos") return "Carga de documentos";
+  if (e === "registro a modificar") return "Registro a modificar";
+  if (t.listo) return "Listo para activar";
+  return null;
+};
+const diaBucket = (t, hoy) => { const x = Math.max(0, dias(t.ingreso, hoy)); return x > 45 ? "+45" : String(x); };
+const digitos = (tel) => {
+  let d = String(tel || "").replace(/\D/g, "");
+  if (!d) return "";
+  d = d.replace(/^0+/, "");
+  if (d.length === 10) d = "549" + d;
+  else if (d.startsWith("54") && !d.startsWith("549") && d.length === 12) d = "549" + d.slice(2);
+  return d;
+};
+const planNombre = (p) => { if (!p) return "—"; const s = p.split("-")[0]; return s.charAt(0).toUpperCase() + s.slice(1); };
+const httpsOk = (u) => /^https:\/\//.test(u || "");
+
+function liquidar(v, mes) {
+  const ini = mes + "-01", fin = finMes(mes);
+  const act = v.filter((t) => enPlazo(t) && t.primera_tx >= ini && t.primera_tx <= fin).length;
+  const venc = v.filter((t) => { const f = addDias(t.ingreso, VENTANA); return f >= ini && f <= fin; });
+  const vencAct = venc.filter(enPlazo).length;
+  const p = venc.length ? Math.round((vencAct / venc.length) * 1000) / 10 : 0;
+  const cont = v.filter((t) => enOnboarding(t) && !t.primera_tx && tipoPend(t));
+  const hoy = hoyISO();
+  return { activadas_mes: act, vencen: venc.length, vencen_activadas: vencAct, pct: p, pago: act * VALOR,
+    a_contactar: cont.length, a_contactar_en_plazo: cont.filter((t) => dias(t.ingreso, hoy) <= VENTANA).length };
+}
+
+// ---------- Estado ----------
+let me = null, meRow = null, tickets = [], started = false;
+const st = { main: "seguimiento", sub: "activaciones", mes: mesActual(), ej: "", q: "", dia: "", actDia: "", actEj: "", ticket: "" };
+const detalles = new Map(); // ticket_id -> {status, data, error}
+let notas = [], notaEstado = { k: "", msg: "" }, guardando = false;
+
+// ---------- Auth ----------
+$("loginForm").onsubmit = async (ev) => {
+  ev.preventDefault(); $("loginErr").textContent = ""; $("btnLogin").disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim().toLowerCase(), password: $("lPass").value });
+  $("btnLogin").disabled = false;
+  if (error) $("loginErr").textContent = /invalid/i.test(error.message) ? "Mail o contraseña incorrectos." : error.message;
+};
+const logout = async () => { await sb.auth.signOut(); location.reload(); };
+$("btnLogout").onclick = logout; $("btnLogout2").onclick = logout;
+function showLogin(msg, withLogout) {
+  $("appView").hidden = true; $("loginView").hidden = false;
+  $("loginMsg").textContent = msg || "Ingresá con tu usuario del equipo de CS.";
+  $("loginForm").hidden = !!withLogout; $("btnLogout2").hidden = !withLogout;
+}
+async function onSession(session) {
+  if (!session) { showLogin(); return; }
+  me = session.user; const email = (me.email || "").toLowerCase();
+  if (!email.endsWith("@fu.do")) { showLogin("Entraste como " + email + ". Solo pueden ingresar cuentas @fu.do.", true); return; }
+  const { data: row } = await sb.from("act_equipo").select("*").eq("email", email).maybeSingle();
+  if (!row || !row.activo) { showLogin("Tu usuario (" + email + ") todavía no tiene acceso a este panel. Pedile a tu líder que te lo dé.", true); return; }
+  meRow = row;
+  $("loginView").hidden = true; $("appView").hidden = false;
+  $("whoMe").textContent = row.nombre || email; $("menuName").textContent = row.nombre || email; $("menuMail").textContent = email;
+  $("btnEquipo").hidden = row.rol !== "lider";
+  if (!started) { started = true; if (row.rol !== "lider" && row.ejecutivo_hs) st.ej = row.ejecutivo_hs; leerHash(); start(); }
+}
+sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => onSession(session), 0); });
+
+// ---------- Datos ----------
+async function loadTickets() {
+  const all = []; let from = 0;
+  for (;;) {
+    const { data, error } = await sb.from("act_tickets").select("*").order("ingreso").range(from, from + 999);
+    if (error) { banner("No se pudieron leer las cuentas: " + error.message, "err"); return; }
+    all.push(...data); if (data.length < 1000) break; from += 1000;
+  }
+  tickets = all.map((t) => ({ ...t, ingreso: t.ingreso ? String(t.ingreso).slice(0, 10) : null, primera_tx: t.primera_tx ? String(t.primera_tx).slice(0, 10) : null }));
+  renderAll();
+}
+async function loadSync() {
+  const { data } = await sb.from("act_sync").select("*").order("id", { ascending: false }).limit(1);
+  const s = data && data[0];
+  if (!s) { $("fresh").textContent = "Sin sincronizar todavía"; return; }
+  $("fresh").textContent = (s.ok ? "Datos de HubSpot al " : "Falló la actualización del ") + fmtDT(s.fecha);
+  if (!s.ok) banner("La última actualización desde HubSpot falló: " + (s.detalle || ""), "err"); else banner("");
+}
+function start() {
+  loadTickets(); loadSync();
+  let t = null;
+  sb.channel("act_tickets").on("postgres_changes", { event: "*", schema: "public", table: "act_tickets" }, () => {
+    clearTimeout(t); t = setTimeout(() => { loadTickets(); loadSync(); }, 2500);
+  }).subscribe();
+  sb.channel("act_notas").on("postgres_changes", { event: "*", schema: "public", table: "act_notas" }, (p) => {
+    const r = p.new || {};
+    if (r.ticket_id && r.ticket_id === st.ticket) loadNotas();
+  }).subscribe();
+  window.addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(renderCharts, 150); });
+}
+
+// ---------- Vistas ----------
+function filtrados() { return st.ej ? tickets.filter((t) => t.ejecutivo === st.ej) : tickets; }
+function liqRows() {
+  if (st.ej) { const v = filtrados(); return v.length ? [{ ejecutivo: st.ej, ...liquidar(v, st.mes) }] : []; }
+  const out = d3.groups(tickets.filter((t) => t.ejecutivo !== "Sin asignar"), (t) => t.ejecutivo)
+    .map(([e, v]) => ({ ejecutivo: e, ...liquidar(v, st.mes) }))
+    .filter((r) => r.activadas_mes || r.vencen || r.a_contactar)
+    .sort((a, b) => b.pago - a.pago || b.activadas_mes - a.activadas_mes);
+  if (!out.length) return [];
+  const team = { ejecutivo: "Equipo", ...liquidar(tickets, st.mes) };
+  team.pago = d3.sum(out, (d) => d.pago);
+  return [...out, team];
+}
+function activadasMes() {
+  return filtrados().filter((t) => enPlazo(t) && t.primera_tx.slice(0, 7) === st.mes)
+    .map((t) => ({ ...t, dias: dias(t.ingreso, t.primera_tx) }))
+    .sort((a, b) => d3.descending(a.primera_tx, b.primera_tx));
+}
+function pendientesBase() { return filtrados().filter((t) => enOnboarding(t) && !t.primera_tx && tipoPend(t)); }
+function contactar() {
+  const hoy = hoyISO(), q = st.q.trim().toLowerCase();
+  return filtrados()
+    .filter((t) => !q || (t.cuenta || "").toLowerCase().includes(q) || (t.ticket_id || "").includes(q))
+    .filter((t) => enOnboarding(t) && !t.primera_tx && (st.dia ? !/perdid/i.test(t.etapa_fp || "") && diaBucket(t, hoy) === st.dia : tipoPend(t)))
+    .map((t) => { const d = dias(t.ingreso, hoy); return { ...t, pendiente: tipoPend(t), dias: d, quedan: VENTANA - d }; })
+    .sort((a, b) => (a.quedan < 0) - (b.quedan < 0) || (a.quedan < 0 ? b.quedan - a.quedan : a.quedan - b.quedan));
+}
+
+function renderFiltros() {
+  const actual = mesActual();
+  const meses = new Set([actual]);
+  tickets.forEach((t) => { if (t.primera_tx && t.primera_tx >= "2026-08") meses.add(t.primera_tx.slice(0, 7)); });
+  const lista = [...meses].filter((m) => m <= actual).sort(d3.descending);
+  $("fMes").replaceChildren(...lista.map((m) => new Option(mesLabel(m) + (m === actual ? " · en curso" : ""), m)));
+  $("fMes").value = st.mes;
+  const names = [...new Set(tickets.map((t) => t.ejecutivo))].filter((n) => n && n !== "Sin asignar").sort(d3.ascending);
+  $("fEj").replaceChildren(new Option("Todo el equipo", ""), ...names.map((n) => new Option(n, n)));
+  $("fEj").value = st.ej;
+}
+$("fMes").onchange = () => { st.mes = $("fMes").value; st.actDia = ""; st.actEj = ""; renderAll(); };
+$("fEj").onchange = () => { st.ej = $("fEj").value; st.actDia = ""; st.actEj = ""; cerrarDetalle(false); renderAll(); };
+
+function renderKpis() {
+  const r = liquidar(filtrados(), st.mes);
+  $("kAct").textContent = int(r.activadas_mes); $("kPct").textContent = pct(r.pct);
+  $("kVencAct").textContent = int(r.vencen_activadas); $("kVenc").textContent = int(r.vencen);
+  $("kPago").textContent = money(r.pago); $("kCont").textContent = int(r.a_contactar_en_plazo); $("kContTot").textContent = int(r.a_contactar);
+}
+
+// ---------- Gráficos ----------
+function tipOf(box, W) {
+  const tip = d3.select(box).append("div").attr("class", "tip");
+  return {
+    show: (ev, lines) => {
+      tip.selectAll("div").data(lines).join("div").text((t) => t);
+      const [x, y] = d3.pointer(ev, box); const tw = tip.node().offsetWidth;
+      tip.style("opacity", 1).style("left", Math.min(Math.max(0, x + 12), W - tw) + "px").style("top", (y + 12) + "px");
+    },
+    hide: () => tip.style("opacity", 0)
+  };
+}
+function vacio(box, txt) { box.replaceChildren(el("p", "empty", txt)); }
+function hBars(box, rows, o) {
+  if (!rows.length) { vacio(box, "Sin datos para este mes."); return; }
+  const W = Math.max(280, box.clientWidth || 600);
+  box.replaceChildren();
+  const labelW = Math.min(W * 0.38, d3.max(rows, (r) => r.ejecutivo.length) * 7 + 10);
+  const bh = 22, gap = 10, m = { t: 4, r: 80, b: 4, l: labelW };
+  const H = m.t + rows.length * (bh + gap) + m.b;
+  const svg = d3.select(box).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", o.label);
+  const tt = tipOf(box, W);
+  const max = o.max || Math.max(1, d3.max(rows, o.val));
+  const x = d3.scaleLinear().domain([0, max]).range([m.l, W - m.r]);
+  const g = svg.append("g").selectAll("g").data(rows).join("g").attr("transform", (r, i) => `translate(0,${m.t + i * (bh + gap)})`);
+  g.append("text").attr("x", m.l - 8).attr("y", bh / 2).attr("dy", "0.35em").attr("text-anchor", "end").text((r) => r.ejecutivo);
+  g.append("rect").attr("x", m.l).attr("height", bh).attr("rx", 4)
+    .attr("width", (r) => Math.max(o.val(r) > 0 ? 3 : 0, x(Math.min(max, o.val(r))) - m.l))
+    .style("fill", o.color).style("opacity", (r) => !o.sel || r.ejecutivo === o.sel ? 1 : 0.35).style("cursor", o.onClick ? "pointer" : null)
+    .on("mousemove", (ev, r) => tt.show(ev, [r.ejecutivo, pct(r.pct) + " de activación", r.activadas_mes + " activadas · " + money(r.pago)].concat(o.onClick ? ["Clic para ver las cuentas"] : [])))
+    .on("mouseleave", tt.hide).on("click", (ev, r) => o.onClick && o.onClick(r));
+  g.append("text").attr("class", "val").attr("x", (r) => x(Math.min(max, o.val(r))) + 6).attr("y", bh / 2).attr("dy", "0.35em").text((r) => o.fmt(o.val(r)));
+}
+function renderDiario() {
+  const box = $("cDiario");
+  const fin = finMes(st.mes);
+  const c = d3.rollup(filtrados().filter((t) => enPlazo(t) && t.primera_tx.slice(0, 7) === st.mes), (v) => v.length, (t) => t.primera_tx);
+  const rows = []; for (let d = st.mes + "-01"; d <= fin; d = addDias(d, 1)) rows.push({ fecha: d, activadas: c.get(d) || 0 });
+  const W = Math.max(280, box.clientWidth || 600), H = 220, m = { t: 16, r: 8, b: 26, l: 28 };
+  box.replaceChildren();
+  const svg = d3.select(box).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", "Activaciones en plazo por día del mes");
+  const tt = tipOf(box, W);
+  const x = d3.scaleBand().domain(rows.map((r) => r.fecha)).range([m.l, W - m.r]).padding(0.2);
+  const y = d3.scaleLinear().domain([0, Math.max(3, d3.max(rows, (r) => r.activadas))]).nice().range([H - m.b, m.t]);
+  svg.append("g").attr("class", "gridl").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat("")).call((g) => g.select(".domain").remove());
+  const step = W < 420 ? 7 : 3;
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.filter((r, i) => i % step === 0).map((r) => r.fecha)).tickFormat((s) => s.slice(8, 10)).tickSizeOuter(0));
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("d")));
+  svg.append("g").selectAll("rect").data(rows).join("rect")
+    .attr("x", (r) => x(r.fecha)).attr("width", x.bandwidth()).attr("y", (r) => y(r.activadas)).attr("height", (r) => y(0) - y(r.activadas)).attr("rx", 3)
+    .style("fill", COLORS[0]).style("opacity", (r) => !st.actDia || r.fecha === st.actDia ? 1 : 0.35).style("cursor", (r) => r.activadas ? "pointer" : null)
+    .on("mousemove", (ev, r) => tt.show(ev, [fecha(r.fecha), r.activadas + " activadas en plazo"].concat(r.activadas ? ["Clic para ver las cuentas"] : [])))
+    .on("mouseleave", tt.hide)
+    .on("click", (ev, r) => { if (r.activadas || st.actDia === r.fecha) { st.actDia = st.actDia === r.fecha ? "" : r.fecha; renderDiario(); renderDrills(); } });
+}
+function renderPend() {
+  const box = $("cPend"), hoy = hoyISO(), tope = 45;
+  const v = filtrados().filter((t) => enOnboarding(t) && !t.primera_tx && !/perdid/i.test(t.etapa_fp || ""));
+  const rows = [];
+  for (let d = 0; d <= tope + 1; d++) {
+    const enDia = v.filter((t) => { const x = Math.max(0, dias(t.ingreso, hoy)); return d > tope ? x > tope : x === d; });
+    const doc = enDia.filter((t) => ["Carga de documentos", "Registro a modificar"].includes(tipoPend(t))).length;
+    const listo = enDia.filter((t) => tipoPend(t) === "Listo para activar").length;
+    rows.push({ dias: d > tope ? "+" + tope : String(d), doc_registro: doc, listo, otras: enDia.length - doc - listo, cuentas: enDia.length });
+  }
+  const colors = { doc_registro: COLORS[3], listo: COLORS[2], otras: COLORS[1] };
+  $("pdLegend").replaceChildren(...[["Documentación o registro pendiente", colors.doc_registro, "doc_registro"], ["Listo para activar", colors.listo, "listo"], ["Otra etapa de Fudo Pagos", colors.otras, "otras"]].map(([lab, col, f]) => {
+    const c = el("span", "chip"); const i = el("i"); i.style.background = col; c.append(i, lab + " ", el("b", null, int(d3.sum(rows, (r) => r[f])))); return c;
+  }), (() => { const c = el("span", "chip"); const i = el("i"); i.style.background = "var(--bad)"; c.append(i, "Línea: 30 días"); return c; })());
+  if (!v.length) { vacio(box, "Sin cuentas pendientes de activar."); return; }
+  const W = Math.max(280, box.clientWidth || 600), H = 240, m = { t: 14, r: 8, b: 34, l: 32 };
+  box.replaceChildren();
+  const svg = d3.select(box).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", "Cuentas pendientes de activar según días desde el inicio");
+  const tt = tipOf(box, W);
+  const x = d3.scaleBand().domain(rows.map((r) => r.dias)).range([m.l, W - m.r]).padding(0.15);
+  const y = d3.scaleLinear().domain([0, Math.max(3, d3.max(rows, (r) => r.cuentas))]).nice().range([H - m.b, m.t]);
+  svg.append("g").attr("class", "gridl").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat("")).call((g) => g.select(".domain").remove());
+  const step = W < 420 ? 10 : 5;
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.filter((r, i) => (i % step === 0 && i <= rows.length - 1 - step / 2) || r.dias.startsWith("+")).map((r) => r.dias)).tickSizeOuter(0));
+  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 2).attr("text-anchor", "middle").text("Días desde el inicio");
+  svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("d")));
+  const series = d3.stack().keys(["doc_registro", "listo", "otras"])(rows);
+  svg.append("g").selectAll("g").data(series).join("g").style("fill", (s) => colors[s.key])
+    .selectAll("rect").data((s) => s).join("rect")
+    .attr("x", (p) => x(p.data.dias)).attr("width", x.bandwidth()).attr("y", (p) => y(p[1])).attr("height", (p) => Math.max(0, y(p[0]) - y(p[1])))
+    .style("cursor", "pointer").style("opacity", (p) => !st.dia || p.data.dias === st.dia ? 1 : 0.3)
+    .on("mousemove", (ev, p) => tt.show(ev, [(p.data.dias.startsWith("+") ? "Más de " + p.data.dias.slice(1) : p.data.dias) + " días desde el inicio", p.data.cuentas + " pendientes", p.data.doc_registro + " con documentación o registro", p.data.listo + " listas para activar", p.data.otras + " en otra etapa", "Clic para filtrar la lista"]))
+    .on("mouseleave", tt.hide)
+    .on("click", (ev, p) => { st.dia = st.dia === p.data.dias ? "" : p.data.dias; cerrarDetalle(false); renderOperativo(); });
+  const x30 = x("30");
+  if (x30 != null) {
+    const lx = x30 + x.bandwidth() + (x.step() - x.bandwidth()) / 2;
+    svg.append("line").attr("x1", lx).attr("x2", lx).attr("y1", m.t - 4).attr("y2", H - m.b).style("stroke", "var(--bad)").attr("stroke-width", 2).attr("stroke-dasharray", "4 3");
+    svg.append("text").attr("x", lx - 4).attr("y", m.t + 6).attr("text-anchor", "end").style("fill", "var(--bad)").text("30 días");
+  }
+}
+function renderCharts() {
+  const ej = liqRows().filter((r) => r.ejecutivo !== "Equipo");
+  if (!$("seguimiento").hidden) {
+    renderDiario();
+    hBars($("cPct"), ej.slice().sort((a, b) => b.pct - a.pct), { val: (r) => r.pct, fmt: pct, max: 100, color: COLORS[1], label: "Porcentaje de activación por ejecutivo" });
+    if (!$("activaciones").hidden) hBars($("cActEj"), ej.slice().sort((a, b) => b.activadas_mes - a.activadas_mes), { val: (r) => r.activadas_mes, fmt: int, color: COLORS[0], label: "Activaciones en plazo por ejecutivo", sel: st.actEj,
+      onClick: (r) => { if (r.activadas_mes || st.actEj === r.ejecutivo) { st.actEj = st.actEj === r.ejecutivo ? "" : r.ejecutivo; renderCharts(); renderDrills(); } } });
+    if (!$("liquidacion").hidden) hBars($("cPago"), ej.slice().sort((a, b) => b.pago - a.pago), { val: (r) => r.pago, fmt: money, color: COLORS[2], label: "Cobro estimado por ejecutivo" });
+  }
+  if (!$("operativo").hidden) renderPend();
+}
+
+// ---------- Tablas ----------
+const cell = (tr, v, cls) => { const td = el("td", cls); if (v instanceof Node) td.append(v); else td.textContent = v; tr.append(td); return td; };
+const badge = (txt, color) => { const s = el("span", "badge"); const i = el("i"); i.style.background = color; s.append(i, txt); return s; };
+const filaVacia = (tb, cols, txt) => { const tr = el("tr"); const td = cell(tr, txt, "empty"); td.colSpan = cols; tb.append(tr); };
+function tablaActivadas(tb, rows) {
+  tb.replaceChildren();
+  if (!rows.length) { filaVacia(tb, 6, "Todavía no hay activaciones en plazo este mes."); return; }
+  rows.forEach((r) => {
+    const tr = el("tr");
+    cell(tr, r.cuenta, "acc"); cell(tr, r.ejecutivo); cell(tr, fecha(r.ingreso)); cell(tr, fecha(r.primera_tx));
+    cell(tr, el("span", "days ok", int(r.dias)), "n"); cell(tr, r.ticket_id); tb.append(tr);
+  });
+}
+function renderDrills() {
+  const act = activadasMes();
+  const drill = (box, titulo, rows, cerrar) => {
+    box.replaceChildren();
+    if (!titulo) return;
+    const d = el("div", "drill"); const h = el("div", "drill-h");
+    const x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Cerrar lista"); x.onclick = cerrar;
+    h.append(el("b", null, titulo), x); d.append(h);
+    const wrap = el("div", "drill-box"); const t = el("table", "t");
+    const th = el("thead"); const trh = el("tr");
+    [["Cuenta"], ["Ejecutivo"], ["Inicio"], ["1.ª transacción"], ["Días", "n"]].forEach(([s, c]) => trh.append(el("th", c, s)));
+    th.append(trh); const tb = el("tbody");
+    rows.forEach((r) => { const tr = el("tr"); cell(tr, r.cuenta, "acc"); cell(tr, r.ejecutivo); cell(tr, fecha(r.ingreso)); cell(tr, fecha(r.primera_tx)); cell(tr, el("span", "days ok", int(r.dias)), "n"); tb.append(tr); });
+    if (!rows.length) filaVacia(tb, 5, "Sin cuentas.");
+    t.append(th, tb); wrap.append(t); d.append(wrap); box.append(d);
+  };
+  const cuentas = (n) => n === 1 ? "1 cuenta activada" : int(n) + " cuentas activadas";
+  const rd = st.actDia ? act.filter((r) => r.primera_tx === st.actDia) : [];
+  drill($("lDiario"), st.actDia ? cuentas(rd.length) + " el " + fecha(st.actDia) : "", rd, () => { st.actDia = ""; renderDiario(); renderDrills(); });
+  const re = st.actEj ? act.filter((r) => r.ejecutivo === st.actEj) : [];
+  drill($("lActEj"), st.actEj ? cuentas(re.length) + " · " + st.actEj : "", re, () => { st.actEj = ""; renderCharts(); renderDrills(); });
+}
+function renderSeguimiento() {
+  renderKpis();
+  tablaActivadas($("tActivadas"), activadasMes());
+  const tb = $("tLiq"); tb.replaceChildren();
+  const rows = liqRows();
+  if (!rows.length) filaVacia(tb, 5, "Sin datos para este mes.");
+  rows.forEach((r) => {
+    const tr = el("tr", r.ejecutivo === "Equipo" ? "total" : null);
+    cell(tr, r.ejecutivo, "acc"); cell(tr, int(r.activadas_mes), "n"); cell(tr, int(r.vencen), "n"); cell(tr, pct(r.pct), "n"); cell(tr, money(r.pago), "n"); tb.append(tr);
+  });
+  renderDrills();
+}
+function renderOperativo() {
+  renderKpis();
+  const v = pendientesBase(), hoy = hoyISO();
+  const q = (t) => VENTANA - dias(t.ingreso, hoy);
+  const plazo = [["Vencen en 7 días o menos", v.filter((t) => q(t) >= 0 && q(t) <= 7).length], ["Vencen en 8 a 30 días", v.filter((t) => q(t) > 7).length], ["Fuera de plazo", v.filter((t) => q(t) < 0).length]];
+  const tipos = ["Carga de documentos", "Registro a modificar", "Listo para activar"].map((k) => [k, v.filter((t) => tipoPend(t) === k).length]);
+  $("sTotal").replaceChildren(int(v.length), el("small", null, "cuentas con pendientes"));
+  const tot = v.length || 1;
+  $("sStrip").replaceChildren(...plazo.map(([k, n]) => { const s = el("span"); s.style.width = (n / tot * 100) + "%"; s.style.background = PLAZO_COLOR[k]; s.title = k + ": " + n; return s; }));
+  const chips = (arr, cols) => arr.map(([k, n]) => { const c = el("span", "chip"); const i = el("i"); i.style.background = cols[k]; c.append(i, k + " ", el("b", null, int(n))); return c; });
+  $("sLegend").replaceChildren(...chips(plazo, PLAZO_COLOR));
+  $("sTipos").replaceChildren(...chips(tipos, PEND_COLOR));
+  // filtro de días
+  const fd = $("fDia"); fd.replaceChildren();
+  if (st.dia) {
+    const c = el("span", "chip", st.dia.startsWith("+") ? "Iniciadas hace más de 45 días" : "Iniciadas hace " + st.dia + (st.dia === "1" ? " día" : " días") + " · todas las pendientes de activar");
+    const b = el("button", "x", "×"); b.type = "button"; b.setAttribute("aria-label", "Quitar filtro de días"); b.onclick = () => { st.dia = ""; renderOperativo(); };
+    c.append(b); fd.append(c);
+  }
+  const tb = $("tCont"); tb.replaceChildren();
+  const rows = contactar();
+  if (!rows.length) filaVacia(tb, 7, "Sin cuentas pendientes.");
+  rows.forEach((r) => {
+    const tr = el("tr", "click"); tr.tabIndex = 0;
+    if (r.quedan < 0) tr.classList.add("out");
+    if (r.ticket_id === st.ticket) tr.classList.add("sel");
+    cell(tr, r.cuenta, "acc"); cell(tr, r.ejecutivo);
+    cell(tr, badge(r.pendiente || r.etapa_fp || "Sin etapa FP", r.pendiente ? PEND_COLOR[r.pendiente] : "var(--muted)"));
+    cell(tr, r.etapa_onboarding || "—"); cell(tr, fecha(r.ingreso));
+    cell(tr, el("span", "days " + (r.quedan < 0 ? "" : r.quedan <= 7 ? "hot" : "mid"), r.quedan < 0 ? "vencida" : r.quedan + " d"), "n");
+    cell(tr, r.ticket_id);
+    const abrir = () => abrirDetalle(r.ticket_id);
+    tr.onclick = abrir; tr.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir(); } };
+    tb.append(tr);
+  });
+  if (!$("operativo").hidden) renderPend();
+}
+$("fQ").addEventListener("input", () => { clearTimeout(window.__q); window.__q = setTimeout(() => { st.q = $("fQ").value; renderOperativo(); }, 200); });
+
+// ---------- Detalle ----------
+const ticketSel = () => tickets.find((t) => t.ticket_id === st.ticket) || null;
+function cerrarDetalle(redraw = true) { st.ticket = ""; $("detalle").hidden = true; if (redraw) renderOperativo(); }
+$("dCerrar").onclick = () => cerrarDetalle();
+async function abrirDetalle(id) {
+  st.ticket = id; $("detalle").hidden = false;
+  notaEstado = { k: "", msg: "" }; $("notaTxt").value = ""; document.querySelectorAll('input[name="res"]').forEach((x) => { x.checked = false; });
+  $("hsmAviso").hidden = true;
+  const t = ticketSel(); const tipo = t ? tipoPend(t) : null;
+  const sug = tipo === "Listo para activar" ? "listo" : (tipo === "Carga de documentos" || tipo === "Registro a modificar") ? "docs" : "";
+  document.querySelectorAll('input[name="hsm"]').forEach((r) => { r.checked = !!sug && r.value === sug; });
+  renderOperativo(); renderDetalle(); loadNotas();
+  if (!detalles.has(id) || detalles.get(id).status === "error") {
+    detalles.set(id, { status: "loading" }); renderDetalle();
+    const { data, error } = await sb.functions.invoke("act-cuenta", { body: { ticket_id: id } });
+    detalles.set(id, error ? { status: "error", error: await fnError(error) } : { status: "ok", data });
+    if (st.ticket === id) renderDetalle();
+  }
+  if (window.innerWidth < 900) $("detalle").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function fnError(error) {
+  try { if (error && error.context && error.context.json) { const b = await error.context.json(); if (b && b.error) return b.error; } } catch (e) {}
+  return (error && error.message) || "Error desconocido";
+}
+const fpPrincipal = (d) => (d && d.fp && d.fp[0]) || null;
+function renderDetalle() {
+  const t = ticketSel(); const body = $("dCuerpo"); body.replaceChildren();
+  if (!t) { $("dNombre").textContent = "—"; return; }
+  $("dNombre").textContent = t.cuenta;
+  const det = detalles.get(t.ticket_id) || { status: "loading" };
+  const d = det.data || {};
+  const hoy = hoyISO(), diasOB = dias(t.ingreso, hoy), quedan = VENTANA - diasOB;
+  const facts = el("div", "facts");
+  const fact = (k, v, color) => { const f = el("div", "fact"); f.append(el("div", "k", k)); const vv = el("div", "v", v); if (color) vv.style.color = color; f.append(vv); facts.append(f); };
+  fact("Etapa onboarding", t.etapa_onboarding || "—");
+  fact("En la etapa desde", det.status === "loading" ? "…" : fecha(d.etapa_desde));
+  fact("Fudo Pagos", t.etapa_fp || "—", /registro/i.test(t.etapa_fp || "") ? "var(--bad)" : /documentos/i.test(t.etapa_fp || "") ? "var(--warn)" : null);
+  fact("Plan", det.status === "loading" ? "…" : planNombre(d.plan));
+  fact("Días en onboarding", int(diasOB) + " d");
+  fact("Plazo 30 d", quedan < 0 ? "vencido" : "quedan " + quedan + " d", quedan < 0 ? "var(--ink-3)" : quedan <= 7 ? "var(--bad)" : "var(--ok)");
+  fact("Inicio", fecha(t.ingreso)); fact("Ejecutivo", t.ejecutivo);
+  body.append(facts);
+
+  body.append(el("p", "sub-h", "Fudo Pagos"));
+  if (!t.deal_id) body.append(el("p", "empty", "La cuenta no tiene negocio asociado."));
+  else if (det.status === "loading") body.append(el("div", "skel"));
+  else if (det.status === "error") body.append(el("p", "empty", "No se pudo traer el detalle: " + det.error));
+  else if (!(d.fp || []).length) body.append(el("p", "empty", "Sin ticket de Fudo Pagos."));
+  else d.fp.forEach((f) => {
+    const box = el("div", "motivo"); const reg = /registro a modificar/i.test(f.etapa || "");
+    const head = el("div", "motivo-h");
+    head.append(badge(f.etapa || "—", reg ? "var(--bad)" : /documentos/i.test(f.etapa || "") ? "var(--warn)" : COLORS[1]));
+    if (f.modificado) head.append(el("span", "small muted", "act. " + fecha(f.modificado)));
+    box.append(head, el("div", "motivo-k", reg ? "Motivo del registro a modificar" : "Comentario sobre el registro"));
+    const tx = el("div", "motivo-t", f.comentario || "Sin comentario cargado"); if (reg) tx.style.color = "var(--bad)"; box.append(tx);
+    const extra = [f.aprobado_bo ? "KYB aprobado" : "KYB sin aprobar", f.despacho ? "Despacho: " + f.despacho : null].filter(Boolean).join(" · ");
+    box.append(el("div", "small muted", extra));
+    const a = el("a", "lnk", "Ver ticket de Fudo Pagos ↗"); a.href = "https://app.hubspot.com/contacts/" + HS_PORTAL + "/record/0-5/" + encodeURIComponent(f.fp_ticket); a.target = "_blank"; a.rel = "noopener";
+    box.append(a); body.append(box);
+  });
+
+  body.append(el("p", "sub-h", "Contactos para llamar"));
+  if (det.status === "loading") body.append(el("div", "skel"), el("div", "skel"));
+  else if (det.status === "ok") {
+    if (!(d.contactos || []).length) body.append(el("p", "empty", "Sin contactos asociados."));
+    (d.contactos || []).forEach((c) => {
+      const box = el("div", "contact"); const who = el("div");
+      const dig = digitos(c.telefono);
+      who.append(el("div", "nm", c.nombre || "Sin nombre"), el("div", "ph", [dig ? "+" + dig : null, c.email].filter(Boolean).join(" · ") || "Sin teléfono ni email"));
+      who.append(el("div", "ic" + (c.intercom_url ? " ok" : ""), c.intercom_url ? "En Intercom" + (c.intercom_ultimo ? " · último contacto " + fecha(c.intercom_ultimo) : "") : d.intercom_error ? "No se pudo consultar Intercom" : "No está en Intercom con este mail o teléfono"));
+      box.append(who);
+      const acts = el("div", "acts");
+      if (c.intercom_url || dig) {
+        const call = el("a", "call", c.intercom_url ? "Llamar en Intercom" : "Abrir Intercom");
+        call.href = httpsOk(c.intercom_url) ? c.intercom_url : "https://app.intercom.com/a/apps/ti1ln81q/inbox"; call.target = "_blank"; call.rel = "noopener";
+        if (dig) { call.title = "Abre Intercom y copia el número +" + dig; call.addEventListener("click", () => { try { navigator.clipboard.writeText("+" + dig); toast("Número copiado: +" + dig); } catch (e) {} }); }
+        acts.append(call);
+      }
+      if (dig) {
+        const tl = el("a", "mini", "tel"); tl.href = "tel:+" + dig;
+        const wa = el("a", "mini", "WhatsApp"); wa.href = "https://wa.me/" + dig; wa.target = "_blank"; wa.rel = "noopener";
+        acts.append(tl, wa);
+      }
+      if (acts.childNodes.length) box.append(acts);
+      body.append(box);
+    });
+  }
+  const links = el("div", "links");
+  const hs = el("a", "btn-link", "Abrir ticket en HubSpot ↗"); hs.href = "https://app.hubspot.com/contacts/" + HS_PORTAL + "/record/0-5/" + encodeURIComponent(t.ticket_id); hs.target = "_blank"; hs.rel = "noopener";
+  links.append(hs);
+  const acc = String(d.account_id || t.account_id || "").replace(/\D/g, "");
+  const dashUrl = /^https:\/\/dash\.fu\.do\//.test(d.link_dash || "") ? d.link_dash : (acc ? "https://dash.fu.do/accounts/" + acc : "");
+  if (dashUrl) { const a = el("a", "btn-link", "Abrir en Dash ↗"); a.href = dashUrl; a.target = "_blank"; a.rel = "noopener"; links.append(a); }
+  else if (det.status !== "loading") links.append(el("span", "small muted", "Sin ID de cuenta Fudo"));
+  body.append(links);
+  renderNota(); renderHsm();
+}
+
+// ---------- Notas ----------
+$("notaRes").replaceChildren(...RESULTADOS.map((r) => { const l = el("label"); const i = el("input"); i.type = "radio"; i.name = "res"; i.value = r; l.append(i, el("span", null, r)); return l; }));
+const resSel = () => (document.querySelector('input[name="res"]:checked') || {}).value || "";
+function renderNota() {
+  const t = ticketSel(); const det = t ? detalles.get(t.ticket_id) : null; const f = det && det.status === "ok" ? fpPrincipal(det.data) : null;
+  $("notaDest").textContent = !t ? "" : !t.deal_id ? "La cuenta no tiene negocio: no hay ticket de Fudo Pagos donde guardar la nota."
+    : !det || det.status === "loading" ? "Buscando el ticket de Fudo Pagos…" : f ? "Se guarda como nota en el ticket de Fudo Pagos " + f.fp_ticket + (f.etapa ? " (" + f.etapa + ")" : "") + "." : "Sin ticket de Fudo Pagos: no se puede guardar la nota.";
+  $("notaGuardar").disabled = guardando || !f || !(resSel() || $("notaTxt").value.trim());
+  $("notaEstado").textContent = notaEstado.msg; $("notaEstado").className = "estado " + notaEstado.k;
+  const h = $("notaHist"); h.replaceChildren();
+  notas.forEach((n) => {
+    const li = el("li");
+    li.append(el("div", "when", fmtDT(n.fecha) + " · " + (n.por_nombre || n.por_email)));
+    if (n.resultado) li.append(el("div", "what", n.resultado));
+    if (n.notas) li.append(el("div", "nt", n.notas));
+    if (n.hs_estado === "error") li.append(el("div", "estado err", "No se guardó en HubSpot: " + (n.hs_detalle || "")));
+    else if (n.hs_estado === "ok") li.append(el("div", "estado ok", "Guardada en HubSpot"));
+    h.append(li);
+  });
+}
+async function loadNotas() {
+  const id = st.ticket; if (!id) return;
+  const { data } = await sb.from("act_notas").select("*").eq("ticket_id", id).order("fecha", { ascending: false }).limit(20);
+  if (st.ticket !== id) return;
+  notas = data || []; renderNota();
+}
+document.addEventListener("change", (ev) => { if (ev.target && ev.target.name === "res") renderNota(); if (ev.target && ev.target.name === "hsm") { $("hsmAviso").hidden = true; renderHsm(); } });
+$("notaTxt").addEventListener("input", renderNota);
+$("notaGuardar").onclick = async () => {
+  const t = ticketSel(); const det = t && detalles.get(t.ticket_id); const f = det && det.status === "ok" ? fpPrincipal(det.data) : null;
+  const r = resSel(), n = $("notaTxt").value.trim();
+  if (!t || !f || (!r && !n) || guardando) return;
+  guardando = true; notaEstado = { k: "wait", msg: "Guardando en HubSpot…" }; renderNota();
+  const { error } = await sb.functions.invoke("act-nota", { body: { ticket_id: t.ticket_id, fp_ticket: f.fp_ticket, resultado: r || null, notas: n } });
+  guardando = false;
+  if (error) notaEstado = { k: "err", msg: "No se pudo guardar: " + await fnError(error) };
+  else { notaEstado = { k: "ok", msg: "Nota guardada en el ticket de Fudo Pagos " + f.fp_ticket + "." }; $("notaTxt").value = ""; document.querySelectorAll('input[name="res"]').forEach((x) => { x.checked = false; }); }
+  loadNotas(); renderNota();
+};
+
+// ---------- HSM (vista previa) ----------
+function renderHsm() {
+  const sel = (document.querySelector('input[name="hsm"]:checked') || {}).value;
+  $("hsmEnviar").disabled = !sel;
+  const b = $("hsmPrev");
+  if (!sel) { b.textContent = "Elegí un mensaje para ver cómo le llega al cliente."; b.classList.add("empty"); return; }
+  b.classList.remove("empty");
+  const t = ticketSel(); const det = t && detalles.get(t.ticket_id);
+  const nom = det && det.status === "ok" ? ((det.data.contactos || []).find((c) => c.nombre) || {}).nombre : "";
+  const primer = nom ? nom.trim().split(/\s+/)[0] : "";
+  b.textContent = HSM[sel].replace("{nombre}", primer).replace("Hola ,", "Hola,").replace("{cuenta}", t ? t.cuenta : "tu local");
+}
+$("hsmEnviar").onclick = () => { $("hsmAviso").hidden = false; };
+
+// ---------- Paneles y pestañas ----------
+function aplicarVista() {
+  document.querySelectorAll(".mtab").forEach((b) => { const on = b.dataset.main === st.main; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  document.querySelectorAll(".tab").forEach((b) => { const on = b.dataset.tab === st.sub; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  $("seguimiento").hidden = st.main !== "seguimiento"; $("operativo").hidden = st.main !== "operativo";
+  $("activaciones").hidden = st.sub !== "activaciones"; $("liquidacion").hidden = st.sub !== "liquidacion";
+  const h = st.main === "operativo" ? "#operativo" : st.sub === "liquidacion" ? "#liquidacion" : "#seguimiento";
+  if (location.hash !== h) history.replaceState(null, "", h);
+  renderCharts();
+}
+function leerHash() {
+  const h = (location.hash || "").slice(1);
+  if (h === "operativo") st.main = "operativo"; else if (h === "liquidacion") { st.main = "seguimiento"; st.sub = "liquidacion"; }
+}
+document.querySelectorAll(".mtab").forEach((b) => b.onclick = () => { st.main = b.dataset.main; aplicarVista(); });
+document.querySelectorAll(".tab").forEach((b) => b.onclick = () => { st.sub = b.dataset.tab; aplicarVista(); });
+
+function renderAll() {
+  renderFiltros(); renderSeguimiento(); renderOperativo();
+  if (st.ticket && !ticketSel()) cerrarDetalle(false);
+  if (st.ticket) renderDetalle();
+  aplicarVista();
+}
+
+// ---------- Menú ----------
+function setMenu(open) { $("menu").hidden = !open; $("btnMenu").setAttribute("aria-expanded", open); }
+$("btnMenu").onclick = (e) => { e.stopPropagation(); setMenu($("menu").hidden); };
+document.addEventListener("click", (e) => { if (!$("menu").hidden && !e.target.closest(".menu-wrap")) setMenu(false); });
+$("menu").addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(() => setMenu(false), 0); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("teamModal").classList.remove("open"); $("pwModal").classList.remove("open"); setMenu(false); } });
+$("btnRefresh").onclick = async () => {
+  const b = $("btnRefresh"); b.disabled = true; b.textContent = "Actualizando…"; toast("Actualizando desde HubSpot…");
+  const { data, error } = await sb.functions.invoke("act-sync", { body: {} });
+  b.disabled = false; b.textContent = "Actualizar desde HubSpot";
+  if (error) { banner("No se pudo actualizar desde HubSpot: " + await fnError(error), "err"); return; }
+  toast(int(data.filas) + " cuentas actualizadas"); detalles.clear(); loadTickets(); loadSync();
+};
+
+// ---------- Equipo ----------
+const genPass = () => { const c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12)); return Array.from(r, (x) => c[x % c.length]).join(""); };
+async function loadTeam() {
+  const ejs = [...new Set(tickets.map((t) => t.ejecutivo))].filter((n) => n && n !== "Sin asignar").sort(d3.ascending);
+  $("tEjHs").replaceChildren(new Option("Ejecutivo en HubSpot: ninguno", ""), ...ejs.map((n) => new Option("Ejecutivo en HubSpot: " + n, n)));
+  const { data, error } = await sb.from("act_equipo").select("*").order("nombre");
+  const list = $("teamList"); list.replaceChildren();
+  if (error) { list.append(el("p", "muted", error.message)); return; }
+  const yo = (me.email || "").toLowerCase();
+  data.forEach((r) => {
+    const row = el("div", "team-row"); const info = el("div");
+    info.append(el("b", null, r.nombre || r.email), el("div", "small muted", r.email + " · " + (r.rol === "lider" ? "líder" : "ejecutivo") + (r.ejecutivo_hs ? " · ve por defecto a " + r.ejecutivo_hs : "") + (r.activo ? "" : " · sin acceso")));
+    row.append(info);
+    if (r.email !== yo) {
+      const acts = el("div", "acts");
+      const pw = el("button", "btn light", "Nueva contraseña"); pw.type = "button";
+      pw.onclick = async () => {
+        const p = genPass(); pw.disabled = true;
+        const { error } = await sb.functions.invoke("act-usuarios", { body: { accion: "reset", email: r.email, password: p } });
+        pw.disabled = false;
+        $("tMsg").replaceChildren(error ? "No se pudo cambiar: " + await fnError(error) : "Nueva contraseña de " + r.email + ": ", ...(error ? [] : [el("b", null, p), ". Copiala ahora: no se vuelve a mostrar. También cambia la de Central de llamados."]));
+      };
+      const ac = el("button", "btn light", r.activo ? "Quitar acceso" : "Dar acceso"); ac.type = "button";
+      ac.onclick = async () => { const { error } = await sb.functions.invoke("act-usuarios", { body: { accion: "acceso", email: r.email, activo: !r.activo } }); if (error) toast(await fnError(error)); loadTeam(); };
+      acts.append(pw, ac); row.append(acts);
+    }
+    list.append(row);
+  });
+}
+$("btnEquipo").onclick = () => { $("teamModal").classList.add("open"); loadTeam(); $("tEmail").focus(); };
+$("teamClose").onclick = () => $("teamModal").classList.remove("open");
+$("tGen").onclick = () => { $("tPass").value = genPass(); };
+$("tAdd").onclick = async () => {
+  const email = $("tEmail").value.trim().toLowerCase(), nombre = $("tNombre").value.trim(), password = $("tPass").value, rol = $("tRol").value, ejecutivo_hs = $("tEjHs").value;
+  if (!/^[^@\s]+@fu\.do$/.test(email)) { toast("Ingresá un mail @fu.do"); return; }
+  if (password && password.length < 8) { toast("La contraseña tiene que tener al menos 8 caracteres"); return; }
+  $("tAdd").disabled = true;
+  const { data, error } = await sb.functions.invoke("act-usuarios", { body: { email, nombre, password, rol, ejecutivo_hs } });
+  $("tAdd").disabled = false;
+  if (error) { $("tMsg").textContent = "No se pudo dar acceso: " + await fnError(error); return; }
+  if (data && data.ya_tenia_usuario && !password) $("tMsg").textContent = "Listo: " + email + " ya tenía usuario y entra con su contraseña de siempre.";
+  else $("tMsg").replaceChildren("Listo. Pasale a " + (nombre || email) + ": mail ", el("b", null, email), ", contraseña ", el("b", null, password), ". Copiala ahora: no se vuelve a mostrar.");
+  $("tEmail").value = ""; $("tNombre").value = ""; $("tPass").value = ""; $("tEjHs").value = ""; loadTeam();
+};
+$("btnPw").onclick = () => { $("pwModal").classList.add("open"); $("pw1").focus(); };
+$("pwClose").onclick = () => $("pwModal").classList.remove("open");
+$("pwForm").onsubmit = async (ev) => {
+  ev.preventDefault();
+  if ($("pw1").value.length < 8) { toast("Mínimo 8 caracteres"); return; }
+  if ($("pw1").value !== $("pw2").value) { toast("Las contraseñas no coinciden"); return; }
+  const { error } = await sb.auth.updateUser({ password: $("pw1").value });
+  if (error) { toast("No se pudo cambiar: " + error.message); return; }
+  $("pwForm").reset(); $("pwModal").classList.remove("open"); toast("Contraseña actualizada");
+};
+})();
+</script>
+</body>
+</html>
