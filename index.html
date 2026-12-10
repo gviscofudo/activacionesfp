@@ -80,6 +80,24 @@ header.top h1{font-size:25px;line-height:1.15;margin:0;font-weight:700;letter-sp
 .kpi .k{font-size:12.5px;color:var(--ink-3);font-weight:600}
 .kpi .v{font-size:28px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin:4px 0 2px}
 .kpi .s{font-size:12.5px;color:var(--ink-2)}
+.kpi.click{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.kpi.click:hover{box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.kpi.click.on{border-color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.kpi .ver{margin-top:6px;font-size:12px;font-weight:600;color:var(--brand-dark)}
+.kpi.on .ver{color:var(--ink)}
+#kpiDrill .drill{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:-2px 0 14px}
+.drill-exp{font-size:12.5px;color:var(--ink-2);margin:0 0 8px}
+.acc-link{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px dashed var(--ink-3)}
+.acc-link:hover{color:var(--brand-dark);border-bottom-color:var(--brand-dark)}
+.dlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.dlink{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:13px;background:var(--surface)}
+.dlink:hover{border-color:var(--brand)}
+.dlink .ico{flex:none;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px}
+.dlink.hs .ico{background:#FF7A59}.dlink.dash .ico{background:var(--head)}
+.dlink .arr{margin-left:auto;color:var(--ink-3)}
+.dlink.off{opacity:.55;border-style:dashed;cursor:default}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+.t td a.lnk{margin:0}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-bottom:12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
 .card h2,.h2{font-size:14.5px;font-weight:700;margin:0 0 8px}
@@ -274,11 +292,12 @@ table.t{width:100%;border-collapse:collapse}
   <!-- SEGUIMIENTO -->
   <section id="seguimiento">
     <div class="kpis">
-      <div class="kpi" style="border-top-color:var(--c0)"><div class="k">Activadas ≤30 d<span class="info" tabindex="0" data-tip="Cuentas que hicieron su primera transacción con Fudo Pagos en el mes elegido, a 30 días o menos de entrar a Bienvenida (FP+SaaS). Cada una suma $15.000.">i</span></div><div class="v" id="kAct">–</div><div class="s">en el mes</div></div>
-      <div class="kpi" style="border-top-color:var(--c1)"><div class="k">% activación<span class="info" tabindex="0" data-tip="De las cuentas cuyo plazo de 30 días termina en el mes elegido, qué porcentaje activó dentro del plazo. Es de referencia: no cambia el cobro.">i</span></div><div class="v" id="kPct">–</div><div class="s"><span id="kVencAct">–</span> de <span id="kVenc">–</span> que vencen</div></div>
-      <div class="kpi" style="border-top-color:var(--c2)"><div class="k">Cobro estimado<span class="info r" tabindex="0" data-tip="Activadas ≤30 d del mes × $15.000 por terminal activa. Sin escalones.">i</span></div><div class="v" id="kPago">–</div><div class="s">$15.000 por terminal activa</div></div>
-      <div class="kpi" style="border-top-color:var(--c3)"><div class="k">Para contactar<span class="info r" tabindex="0" data-tip="Cuentas sin primera transacción con el ticket de Fudo Pagos abierto (cualquier etapa salvo Activado y Perdido), aunque el ticket de onboarding esté cerrado. El número grande son las que siguen dentro de los 30 días; el total suma las vencidas.">i</span></div><div class="v" id="kCont">–</div><div class="s">en plazo · <span id="kContTot">–</span> total</div></div>
+      <div class="kpi click" data-kpi="act" role="button" tabindex="0" aria-expanded="false" style="border-top-color:var(--c0)"><div class="k">Activadas ≤30 d<span class="info" tabindex="0" data-tip="Cuentas que hicieron su primera transacción con Fudo Pagos en el mes elegido, a 30 días o menos de entrar a Bienvenida (FP+SaaS). Cada una suma $15.000.">i</span></div><div class="v" id="kAct">–</div><div class="s">transaccionaron este mes en plazo</div><div class="ver">Ver cuentas ▾</div></div>
+      <div class="kpi click" data-kpi="pct" role="button" tabindex="0" aria-expanded="false" style="border-top-color:var(--c1)"><div class="k">% activación<span class="info" tabindex="0" data-tip="Mira otro grupo de cuentas que «Activadas»: las que cumplen sus 30 días en el mes elegido (entraron a Bienvenida unos 30 días antes), hayan transaccionado o no. Muestra qué porcentaje de ellas activó a tiempo, aunque la transacción haya sido el mes anterior. Es de referencia: no cambia el cobro.">i</span></div><div class="v" id="kPct">–</div><div class="s"><span id="kVencAct">–</span> de <span id="kVenc">–</span> cuentas cuyo plazo vence este mes activaron a tiempo</div><div class="ver">Ver cuentas ▾</div></div>
+      <div class="kpi click" data-kpi="pago" role="button" tabindex="0" aria-expanded="false" style="border-top-color:var(--c2)"><div class="k">Cobro estimado<span class="info r" tabindex="0" data-tip="Activadas ≤30 d del mes × $15.000 por terminal activa. Sin escalones.">i</span></div><div class="v" id="kPago">–</div><div class="s">$15.000 por terminal activa</div><div class="ver">Ver cuentas ▾</div></div>
+      <div class="kpi click" data-kpi="cont" role="button" tabindex="0" aria-expanded="false" style="border-top-color:var(--c3)"><div class="k">Para contactar<span class="info r" tabindex="0" data-tip="Cuentas listas para activar (etapa «Listo para activar» en Fudo Pagos, o KYB aprobado y terminal entregada) que todavía no hicieron su primera transacción. El número grande son las que siguen dentro de los 30 días; el total suma las vencidas.">i</span></div><div class="v" id="kCont">–</div><div class="s">en plazo · <span id="kContTot">–</span> total</div><div class="ver">Ver cuentas ▾</div></div>
     </div>
+    <div id="kpiDrill"></div>
     <div class="grid2">
       <div class="card"><h2>Activaciones por día<span class="info" tabindex="0" data-tip="Cuántas cuentas hicieron su primera transacción cada día del mes, dentro de sus 30 días. Tocá una barra para ver qué cuentas son.">i</span></h2><div class="chart" id="cDiario"></div><div id="lDiario"></div></div>
       <div class="card"><h2>% de activación por ejecutivo<span class="info" tabindex="0" data-tip="Por ejecutivo: de sus cuentas cuyo plazo de 30 días termina en el mes, qué porcentaje activó a tiempo. Es de referencia.">i</span></h2><div class="chart" id="cPct"></div></div>
@@ -312,13 +331,13 @@ table.t{width:100%;border-collapse:collapse}
   <!-- OPERATIVO -->
   <section id="operativo" hidden>
     <div class="card">
-      <h2>Cuentas para contactar<span class="info" tabindex="0" data-tip="Cuentas sin primera transacción con el ticket de Fudo Pagos abierto (cualquier etapa salvo Activado y Perdido). La barra las separa según los días que les quedan del plazo de 30.">i</span></h2>
+      <h2>Cuentas para contactar: listas para activar<span class="info" tabindex="0" data-tip="Cuentas con la etapa «Listo para activar» en Fudo Pagos (o KYB aprobado y terminal entregada) que todavía no hicieron su primera transacción. La barra las separa según los días que les quedan del plazo de 30.">i</span></h2>
       <div class="strip-head"><div class="strip-total" id="sTotal">–</div><div class="legend" id="sTipos" style="margin:0"></div></div>
       <div class="strip" id="sStrip" role="img" aria-label="Cuentas para contactar según días que les quedan"></div>
       <div class="legend" id="sLegend"></div>
     </div>
     <div class="card" style="margin-top:12px">
-      <h2>Pendientes de activar según días desde el inicio<span class="info" tabindex="0" data-tip="Las mismas cuentas pendientes, según los días desde que entraron a Bienvenida. La línea roja marca los 30 días. Tocá una barra para filtrar la lista.">i</span></h2>
+      <h2>Pendientes de activar según días desde el inicio<span class="info" tabindex="0" data-tip="Todas las cuentas sin primera transacción con Fudo Pagos abierto (no solo las listas), según los días desde que entraron a Bienvenida. La línea roja marca los 30 días. Tocá una barra para ver en la lista las listas para activar de ese día.">i</span></h2>
       <div class="legend" id="pdLegend" style="margin:0 0 8px"></div>
       <div class="chart" id="cPend"></div>
     </div>
@@ -364,7 +383,7 @@ table.t{width:100%;border-collapse:collapse}
       <li>Activación = primera transacción con Fudo Pagos, a ≤30 días del ingreso a Bienvenida (FP+SaaS). Cuenta para el mes de la transacción.</li>
       <li>Cobro = $15.000 por cada terminal activa en plazo con transacción en el mes, sin escalones.</li>
       <li>% = cuentas cuyo plazo vence en el mes que activaron a tiempo (solo referencia).</li>
-      <li>Para contactar = sin primera transacción y con el ticket de Fudo Pagos en cualquier etapa salvo Activado o Perdido, aunque el ticket de onboarding esté cerrado. La etapa sale del pipeline de Fudo Pagos.</li>
+      <li>Para contactar = cuentas listas para activar (etapa «Listo para activar» en el pipeline de Fudo Pagos, o KYB aprobado y terminal entregada) sin primera transacción, aunque el ticket de onboarding esté cerrado.</li>
       <li>Los datos se actualizan desde HubSpot cada 15 minutos (8 a 21 h) o con «Actualizar desde HubSpot» en el menú.</li>
     </ul>
   </details>
@@ -442,6 +461,8 @@ const enPlazo = (t) => !!t.primera_tx && dias(t.ingreso, t.primera_tx) <= VENTAN
 // (todo menos Activado y las perdidas), sin importar la etapa del ticket de onboarding.
 const fpAbierta = (t) => !!t.etapa_fp && !/perdid|^activad/i.test(t.etapa_fp.trim());
 const esPendiente = (t) => !t.primera_tx && fpAbierta(t);
+// Para contactar: solo las listas para activar (etapa «Listo para activar», o KYB aprobado y terminal entregada) que todavía no transaccionaron
+const paraContactar = (t) => esPendiente(t) && !!t.listo;
 const tipoPend = (t) => {
   if (!esPendiente(t)) return null;
   const e = (t.etapa_fp || "").toLowerCase().trim();
@@ -468,7 +489,7 @@ function liquidar(v, mes) {
   const venc = v.filter((t) => { const f = addDias(t.ingreso, VENTANA); return f >= ini && f <= fin; });
   const vencAct = venc.filter(enPlazo).length;
   const p = venc.length ? Math.round((vencAct / venc.length) * 1000) / 10 : 0;
-  const cont = v.filter(esPendiente);
+  const cont = v.filter(paraContactar);
   const hoy = hoyISO();
   return { activadas_mes: act, vencen: venc.length, vencen_activadas: vencAct, pct: p, pago: act * VALOR,
     a_contactar: cont.length, a_contactar_en_plazo: cont.filter((t) => dias(t.ingreso, hoy) <= VENTANA).length };
@@ -476,7 +497,7 @@ function liquidar(v, mes) {
 
 // ---------- Estado ----------
 let me = null, meRow = null, tickets = [], started = false;
-const st = { main: "seguimiento", sub: "activaciones", mes: mesActual(), ej: "", q: "", dia: "", actDia: "", actEj: "", ticket: "" };
+const st = { kpi: "", main: "seguimiento", sub: "activaciones", mes: mesActual(), ej: "", q: "", dia: "", actDia: "", actEj: "", ticket: "" };
 const detalles = new Map(); // ticket_id -> {status, data, error}
 let notas = [], notaEstado = { k: "", msg: "" }, guardando = false;
 
@@ -557,12 +578,12 @@ function activadasMes() {
     .map((t) => ({ ...t, dias: dias(t.ingreso, t.primera_tx) }))
     .sort((a, b) => d3.descending(a.primera_tx, b.primera_tx));
 }
-function pendientesBase() { return filtrados().filter(esPendiente); }
+function pendientesBase() { return filtrados().filter(paraContactar); }
 function contactar() {
   const hoy = hoyISO(), q = st.q.trim().toLowerCase();
   return filtrados()
     .filter((t) => !q || (t.cuenta || "").toLowerCase().includes(q) || (t.ticket_id || "").includes(q))
-    .filter((t) => esPendiente(t) && (!st.dia || diaBucket(t, hoy) === st.dia))
+    .filter((t) => paraContactar(t) && (!st.dia || diaBucket(t, hoy) === st.dia))
     .map((t) => { const d = dias(t.ingreso, hoy); return { ...t, pendiente: tipoPend(t), dias: d, quedan: VENTANA - d }; })
     .sort((a, b) => (a.quedan < 0) - (b.quedan < 0) || (a.quedan < 0 ? b.quedan - a.quedan : a.quedan - b.quedan));
 }
@@ -705,32 +726,81 @@ function tablaActivadas(tb, rows) {
   if (!rows.length) { filaVacia(tb, 6, "Todavía no hay activaciones en plazo este mes."); return; }
   rows.forEach((r) => {
     const tr = el("tr");
-    cell(tr, r.cuenta, "acc"); cell(tr, r.ejecutivo); cell(tr, fecha(r.ingreso)); cell(tr, fecha(r.primera_tx));
-    cell(tr, el("span", "days ok", int(r.dias)), "n"); cell(tr, r.ticket_id); tb.append(tr);
+    cell(tr, cuentaLink(r), "acc"); cell(tr, r.ejecutivo); cell(tr, fecha(r.ingreso)); cell(tr, fecha(r.primera_tx));
+    cell(tr, el("span", "days ok", int(r.dias)), "n"); cell(tr, hsLink(r.ticket_id)); tb.append(tr);
   });
 }
+const cuentaLink = (r) => { const a = el("a", "acc-link", r.cuenta); a.href = "https://app.hubspot.com/contacts/" + HS_PORTAL + "/record/0-5/" + encodeURIComponent(r.ticket_id); a.target = "_blank"; a.rel = "noopener"; a.title = "Abrir el ticket en HubSpot"; a.onclick = (e) => e.stopPropagation(); return a; };
+const hsLink = (id) => { const a = el("a", "lnk", "Ver ticket ↗"); a.href = "https://app.hubspot.com/contacts/" + HS_PORTAL + "/record/0-5/" + encodeURIComponent(id); a.target = "_blank"; a.rel = "noopener"; a.onclick = (e) => e.stopPropagation(); return a; };
+// Lista desplegable: cols = [[encabezado, (fila) => texto o nodo, clase]]
+function drillBox(box, titulo, explica, cols, rows, cerrar, onRow) {
+  box.replaceChildren();
+  if (!titulo) return;
+  const d = el("div", "drill"); const h = el("div", "drill-h");
+  const x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Cerrar lista"); x.onclick = cerrar;
+  h.append(el("b", null, titulo), x); d.append(h);
+  if (explica) d.append(el("p", "drill-exp", explica));
+  const wrap = el("div", "drill-box"); const t = el("table", "t");
+  const th = el("thead"); const trh = el("tr");
+  cols.forEach(([s, , c]) => trh.append(el("th", c, s)));
+  th.append(trh); const tb = el("tbody");
+  rows.forEach((r) => {
+    const tr = el("tr", onRow ? "click" : null);
+    cols.forEach(([, f, c]) => cell(tr, f(r), c));
+    if (onRow) tr.onclick = () => onRow(r);
+    tb.append(tr);
+  });
+  if (!rows.length) filaVacia(tb, cols.length, "Sin cuentas.");
+  t.append(th, tb); wrap.append(t); d.append(wrap); box.append(d);
+}
+const COLS_ACT = [["Cuenta", cuentaLink, "acc"], ["Ejecutivo", (r) => r.ejecutivo], ["Inicio", (r) => fecha(r.ingreso)], ["1.ª transacción", (r) => fecha(r.primera_tx)], ["Días", (r) => el("span", "days ok", int(r.dias)), "n"], ["Ticket", (r) => hsLink(r.ticket_id)]];
 function renderDrills() {
   const act = activadasMes();
-  const drill = (box, titulo, rows, cerrar) => {
-    box.replaceChildren();
-    if (!titulo) return;
-    const d = el("div", "drill"); const h = el("div", "drill-h");
-    const x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Cerrar lista"); x.onclick = cerrar;
-    h.append(el("b", null, titulo), x); d.append(h);
-    const wrap = el("div", "drill-box"); const t = el("table", "t");
-    const th = el("thead"); const trh = el("tr");
-    [["Cuenta"], ["Ejecutivo"], ["Inicio"], ["1.ª transacción"], ["Días", "n"]].forEach(([s, c]) => trh.append(el("th", c, s)));
-    th.append(trh); const tb = el("tbody");
-    rows.forEach((r) => { const tr = el("tr"); cell(tr, r.cuenta, "acc"); cell(tr, r.ejecutivo); cell(tr, fecha(r.ingreso)); cell(tr, fecha(r.primera_tx)); cell(tr, el("span", "days ok", int(r.dias)), "n"); tb.append(tr); });
-    if (!rows.length) filaVacia(tb, 5, "Sin cuentas.");
-    t.append(th, tb); wrap.append(t); d.append(wrap); box.append(d);
-  };
   const cuentas = (n) => n === 1 ? "1 cuenta activada" : int(n) + " cuentas activadas";
   const rd = st.actDia ? act.filter((r) => r.primera_tx === st.actDia) : [];
-  drill($("lDiario"), st.actDia ? cuentas(rd.length) + " el " + fecha(st.actDia) : "", rd, () => { st.actDia = ""; renderDiario(); renderDrills(); });
+  drillBox($("lDiario"), st.actDia ? cuentas(rd.length) + " el " + fecha(st.actDia) : "", "", COLS_ACT, rd, () => { st.actDia = ""; renderDiario(); renderDrills(); });
   const re = st.actEj ? act.filter((r) => r.ejecutivo === st.actEj) : [];
-  drill($("lActEj"), st.actEj ? cuentas(re.length) + " · " + st.actEj : "", re, () => { st.actEj = ""; renderCharts(); renderDrills(); });
+  drillBox($("lActEj"), st.actEj ? cuentas(re.length) + " · " + st.actEj : "", "", COLS_ACT, re, () => { st.actEj = ""; renderCharts(); renderDrills(); });
+  renderKpiDrill();
 }
+function vencenMes() {
+  const ini = st.mes + "-01", fin = finMes(st.mes);
+  return filtrados().filter((t) => { const f = addDias(t.ingreso, VENTANA); return f >= ini && f <= fin; })
+    .map((t) => ({ ...t, vence: addDias(t.ingreso, VENTANA), aTiempo: enPlazo(t), dias: t.primera_tx ? dias(t.ingreso, t.primera_tx) : null }))
+    .sort((a, b) => (b.aTiempo - a.aTiempo) || d3.ascending(a.vence, b.vence));
+}
+function renderKpiDrill() {
+  document.querySelectorAll(".kpi.click").forEach((k) => { const on = k.dataset.kpi === st.kpi; k.classList.toggle("on", on); k.setAttribute("aria-expanded", on); k.querySelector(".ver").textContent = on ? "Ocultar cuentas ▴" : "Ver cuentas ▾"; });
+  const box = $("kpiDrill"), cerrar = () => { st.kpi = ""; renderKpiDrill(); };
+  const m = mesLabel(st.mes);
+  if (st.kpi === "act" || st.kpi === "pago") {
+    const rows = activadasMes();
+    const cols = st.kpi === "pago" ? [...COLS_ACT.slice(0, 5), ["Cobro", () => money(VALOR), "n"], COLS_ACT[5]] : COLS_ACT;
+    drillBox(box, (st.kpi === "pago" ? "Cobro estimado: " + money(rows.length * VALOR) + " · " : "") + int(rows.length) + " cuentas activadas en " + m,
+      "Hicieron su primera transacción con Fudo Pagos en " + m + ", a 30 días o menos de entrar a Bienvenida. Cada una suma $15.000.", cols, rows, cerrar);
+  } else if (st.kpi === "pct") {
+    const rows = vencenMes(); const ok = rows.filter((r) => r.aTiempo).length;
+    drillBox(box, int(ok) + " de " + int(rows.length) + " activaron a tiempo (" + pct(rows.length ? Math.round(ok / rows.length * 1000) / 10 : 0) + ")",
+      "Son las cuentas cuyo plazo de 30 días termina en " + m + ". Cuenta si activaron dentro del plazo, aunque la transacción haya sido el mes anterior. Por eso no coincide con «Activadas ≤30 d», que cuenta las que transaccionaron en " + m + ".",
+      [["Cuenta", cuentaLink, "acc"], ["Ejecutivo", (r) => r.ejecutivo], ["Inicio", (r) => fecha(r.ingreso)], ["Vence el plazo", (r) => fecha(r.vence)],
+       ["1.ª transacción", (r) => fecha(r.primera_tx)], ["¿A tiempo?", (r) => el("span", r.aTiempo ? "yes" : "no", r.aTiempo ? "Sí · " + r.dias + " d" : r.primera_tx ? "No · " + r.dias + " d" : "No")], ["Ticket", (r) => hsLink(r.ticket_id)]], rows, cerrar);
+  } else if (st.kpi === "cont") {
+    const hoy = hoyISO();
+    const rows = pendientesBase().map((t) => { const d = dias(t.ingreso, hoy); return { ...t, pendiente: tipoPend(t), quedan: VENTANA - d }; })
+      .sort((a, b) => (a.quedan < 0) - (b.quedan < 0) || (a.quedan < 0 ? b.quedan - a.quedan : a.quedan - b.quedan));
+    const enP = rows.filter((r) => r.quedan >= 0).length;
+    drillBox(box, int(enP) + " en plazo · " + int(rows.length) + " listas para activar en total",
+      "Listas para activar (etapa «Listo para activar» o KYB aprobado y terminal entregada) que todavía no transaccionaron. Tocá una cuenta para abrirla en el panel operativo.",
+      [["Cuenta", (r) => r.cuenta, "acc"], ["Ejecutivo", (r) => r.ejecutivo], ["Etapa Fudo Pagos", (r) => badge(r.pendiente === "Otra etapa de FP" ? r.etapa_fp : r.pendiente, PEND_COLOR[r.pendiente] || "var(--muted)")],
+       ["Inicio", (r) => fecha(r.ingreso)], ["Quedan", (r) => el("span", "days " + (r.quedan < 0 ? "" : r.quedan <= 7 ? "hot" : "mid"), r.quedan < 0 ? "vencida" : r.quedan + " d"), "n"], ["Ticket", (r) => hsLink(r.ticket_id)]],
+      rows, cerrar, (r) => { st.main = "operativo"; aplicarVista(); abrirDetalle(r.ticket_id); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  } else box.replaceChildren();
+}
+document.querySelectorAll(".kpi.click").forEach((k) => {
+  const t = () => { st.kpi = st.kpi === k.dataset.kpi ? "" : k.dataset.kpi; renderKpiDrill(); };
+  k.addEventListener("click", (e) => { if (!e.target.closest(".info")) t(); });
+  k.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".info")) { e.preventDefault(); t(); } });
+});
 function renderSeguimiento() {
   renderKpis();
   tablaActivadas($("tActivadas"), activadasMes());
@@ -748,13 +818,12 @@ function renderOperativo() {
   const v = pendientesBase(), hoy = hoyISO();
   const q = (t) => VENTANA - dias(t.ingreso, hoy);
   const plazo = [["Vencen en 7 días o menos", v.filter((t) => q(t) >= 0 && q(t) <= 7).length], ["Vencen en 8 a 30 días", v.filter((t) => q(t) > 7).length], ["Fuera de plazo", v.filter((t) => q(t) < 0).length]];
-  const tipos = ["Listo para activar", "Carga de documentos", "Registro a modificar", "Otra etapa de FP"].map((k) => [k, v.filter((t) => tipoPend(t) === k).length]);
-  $("sTotal").replaceChildren(int(v.length), el("small", null, "cuentas con pendientes"));
+    $("sTotal").replaceChildren(int(v.length), el("small", null, "cuentas listas para activar"));
   const tot = v.length || 1;
   $("sStrip").replaceChildren(...plazo.map(([k, n]) => { const s = el("span"); s.style.width = (n / tot * 100) + "%"; s.style.background = PLAZO_COLOR[k]; s.title = k + ": " + n; return s; }));
   const chips = (arr, cols) => arr.map(([k, n]) => { const c = el("span", "chip"); const i = el("i"); i.style.background = cols[k]; c.append(i, k + " ", el("b", null, int(n))); return c; });
   $("sLegend").replaceChildren(...chips(plazo, PLAZO_COLOR));
-  $("sTipos").replaceChildren(...chips(tipos, PEND_COLOR));
+  $("sTipos").replaceChildren();
   // filtro de días
   const fd = $("fDia"); fd.replaceChildren();
   if (st.dia) {
@@ -764,7 +833,7 @@ function renderOperativo() {
   }
   const tb = $("tCont"); tb.replaceChildren();
   const rows = contactar();
-  if (!rows.length) filaVacia(tb, 7, "Sin cuentas pendientes.");
+  if (!rows.length) filaVacia(tb, 7, "Sin cuentas listas para activar.");
   rows.forEach((r) => {
     const tr = el("tr", "click"); tr.tabIndex = 0;
     if (r.quedan < 0) tr.classList.add("out");
@@ -814,6 +883,14 @@ function renderDetalle() {
   const det = detalles.get(t.ticket_id) || { status: "loading" };
   const d = det.data || {};
   const hoy = hoyISO(), diasOB = dias(t.ingreso, hoy), quedan = VENTANA - diasOB;
+  // Accesos: un botón a HubSpot (ticket de onboarding) y uno a Dash
+  const links = el("div", "dlinks");
+  const mkLink = (cls, ico, txt, href) => { const x = el(href ? "a" : "span", "dlink " + cls + (href ? "" : " off")); const i = el("span", "ico", ico); x.append(i, el("span", null, txt)); if (href) { x.href = href; x.target = "_blank"; x.rel = "noopener"; x.append(el("span", "arr", "↗")); } return x; };
+  links.append(mkLink("hs", "HS", "Ticket en HubSpot", "https://app.hubspot.com/contacts/" + HS_PORTAL + "/record/0-5/" + encodeURIComponent(t.ticket_id)));
+  const acc = String(d.account_id || t.account_id || "").replace(/\D/g, "");
+  const dashUrl = /^https:\/\/dash\.fu\.do\//.test(d.link_dash || "") ? d.link_dash : (acc ? "https://dash.fu.do/accounts/" + acc : "");
+  links.append(mkLink("dash", "D", dashUrl ? "Cuenta en Dash" : (det.status === "loading" ? "Dash…" : "Sin ID de cuenta"), dashUrl));
+  body.append(links);
   const facts = el("div", "facts");
   const fact = (k, v, color) => { const f = el("div", "fact"); f.append(el("div", "k", k)); const vv = el("div", "v", v); if (color) vv.style.color = color; f.append(vv); facts.append(f); };
   fact("Etapa onboarding", t.etapa_onboarding || "—");
@@ -824,24 +901,6 @@ function renderDetalle() {
   fact("Plazo 30 d", quedan < 0 ? "vencido" : "quedan " + quedan + " d", quedan < 0 ? "var(--ink-3)" : quedan <= 7 ? "var(--bad)" : "var(--ok)");
   fact("Inicio", fecha(t.ingreso)); fact("Ejecutivo", t.ejecutivo);
   body.append(facts);
-
-  body.append(el("p", "sub-h", "Fudo Pagos"));
-  if (!t.deal_id) body.append(el("p", "empty", "La cuenta no tiene negocio asociado."));
-  else if (det.status === "loading") body.append(el("div", "skel"));
-  else if (det.status === "error") body.append(el("p", "empty", "No se pudo traer el detalle: " + det.error));
-  else if (!(d.fp || []).length) body.append(el("p", "empty", "Sin ticket de Fudo Pagos."));
-  else d.fp.forEach((f) => {
-    const box = el("div", "motivo"); const reg = /registro a modificar/i.test(f.etapa || "");
-    const head = el("div", "motivo-h");
-    head.append(badge(f.etapa || "—", reg ? "var(--bad)" : /documentos/i.test(f.etapa || "") ? "var(--warn)" : COLORS[1]));
-    if (f.modificado) head.append(el("span", "small muted", "act. " + fecha(f.modificado)));
-    box.append(head, el("div", "motivo-k", reg ? "Motivo del registro a modificar" : "Comentario sobre el registro"));
-    const tx = el("div", "motivo-t", f.comentario || "Sin comentario cargado"); if (reg) tx.style.color = "var(--bad)"; box.append(tx);
-    const extra = [f.aprobado_bo ? "KYB aprobado" : "KYB sin aprobar", f.despacho ? "Despacho: " + f.despacho : null].filter(Boolean).join(" · ");
-    box.append(el("div", "small muted", extra));
-    const a = el("a", "lnk", "Ver ticket de Fudo Pagos ↗"); a.href = "https://app.hubspot.com/contacts/" + HS_PORTAL + "/record/0-5/" + encodeURIComponent(f.fp_ticket); a.target = "_blank"; a.rel = "noopener";
-    box.append(a); body.append(box);
-  });
 
   body.append(el("p", "sub-h", "Contactos para llamar"));
   if (det.status === "loading") body.append(el("div", "skel"), el("div", "skel"));
@@ -869,14 +928,23 @@ function renderDetalle() {
       body.append(box);
     });
   }
-  const links = el("div", "links");
-  const hs = el("a", "btn-link", "Abrir ticket en HubSpot ↗"); hs.href = "https://app.hubspot.com/contacts/" + HS_PORTAL + "/record/0-5/" + encodeURIComponent(t.ticket_id); hs.target = "_blank"; hs.rel = "noopener";
-  links.append(hs);
-  const acc = String(d.account_id || t.account_id || "").replace(/\D/g, "");
-  const dashUrl = /^https:\/\/dash\.fu\.do\//.test(d.link_dash || "") ? d.link_dash : (acc ? "https://dash.fu.do/accounts/" + acc : "");
-  if (dashUrl) { const a = el("a", "btn-link", "Abrir en Dash ↗"); a.href = dashUrl; a.target = "_blank"; a.rel = "noopener"; links.append(a); }
-  else if (det.status !== "loading") links.append(el("span", "small muted", "Sin ID de cuenta Fudo"));
-  body.append(links);
+  body.append(el("p", "sub-h", "Fudo Pagos"));
+  if (!t.deal_id) body.append(el("p", "empty", "La cuenta no tiene negocio asociado."));
+  else if (det.status === "loading") body.append(el("div", "skel"));
+  else if (det.status === "error") body.append(el("p", "empty", "No se pudo traer el detalle: " + det.error));
+  else if (!(d.fp || []).length) body.append(el("p", "empty", "Sin ticket de Fudo Pagos."));
+  else d.fp.forEach((f) => {
+    const box = el("div", "motivo"); const reg = /registro a modificar/i.test(f.etapa || "");
+    const head = el("div", "motivo-h");
+    head.append(badge(f.etapa || "—", reg ? "var(--bad)" : /documentos/i.test(f.etapa || "") ? "var(--warn)" : COLORS[1]));
+    if (f.modificado) head.append(el("span", "small muted", "act. " + fecha(f.modificado)));
+    box.append(head, el("div", "motivo-k", reg ? "Motivo del registro a modificar" : "Comentario sobre el registro"));
+    const tx = el("div", "motivo-t", f.comentario || "Sin comentario cargado"); if (reg) tx.style.color = "var(--bad)"; box.append(tx);
+    const extra = [f.aprobado_bo ? "KYB aprobado" : "KYB sin aprobar", f.despacho ? "Despacho: " + f.despacho : null].filter(Boolean).join(" · ");
+    box.append(el("div", "small muted", extra));
+    body.append(box);
+  });
+
   renderNota(); renderHsm();
 }
 
