@@ -482,7 +482,9 @@ header.top h1{font-size:22px;letter-spacing:-.02em}
         <th>Inicio<span class="info" tabindex="0" data-tip="Fecha de entrada a Bienvenida (FP+SaaS). Desde acá se cuentan los 30 días.">i</span></th>
         <th>1.ª transacción<span class="info" tabindex="0" data-tip="Fecha de la primera transacción con Fudo Pagos.">i</span></th>
         <th class="n">Días<span class="info r" tabindex="0" data-tip="Días entre el inicio y la primera transacción. Tiene que ser 30 o menos.">i</span></th>
-        <th>Ticket</th></tr></thead><tbody id="tActivadas"></tbody></table></div>
+        <th>Últ. contacto Intercom<span class="info" tabindex="0" data-tip="Última vez que alguien del equipo le escribió o llamó por Intercom a algún contacto de la cuenta, y si fue antes o después de la primera transacción.">i</span></th>
+        <th>Llamadas antes de activar<span class="info r" tabindex="0" data-tip="Llamadas salientes de Intercom a los teléfonos de la cuenta entre el inicio y el día de la primera transacción: cuántas hizo el ejecutivo de la cuenta y cuántas otras personas. Sirve para ver si hubo acción proactiva. Pasá el mouse para ver la última.">i</span></th>
+        <th>Intercom</th></tr></thead><tbody id="tActivadas"></tbody></table></div>
     </div>
     <div id="liquidacion" hidden>
       <div class="card"><h2>Cobro estimado por ejecutivo<span class="info" tabindex="0" data-tip="Activadas ≤30 d del ejecutivo en el mes × $15.000.">i</span></h2><div class="chart" id="cPago"></div></div>
@@ -933,11 +935,14 @@ const badge = (txt, color) => { const s = el("span", "badge"); const i = el("i")
 const filaVacia = (tb, cols, txt) => { const tr = el("tr"); const td = cell(tr, txt, "empty"); td.colSpan = cols; tb.append(tr); };
 function tablaActivadas(tb, rows) {
   tb.replaceChildren();
-  if (!rows.length) { filaVacia(tb, 6, "Todavía no hay activaciones en plazo este mes."); return; }
+  if (!rows.length) { filaVacia(tb, 8, "Todavía no hay activaciones en plazo este mes."); return; }
+  pedirIntercom(rows.map((r) => r.ticket_id));
   rows.forEach((r) => {
     const tr = el("tr");
     cell(tr, cuentaLink(r), "acc"); cell(tr, r.ejecutivo); cell(tr, fecha(r.ingreso)); cell(tr, fecha(r.primera_tx));
-    cell(tr, el("span", "days ok", int(r.dias)), "n"); cell(tr, hsLink(r.ticket_id)); tb.append(tr);
+    cell(tr, el("span", "days ok", int(r.dias)), "n");
+    cell(tr, icUltimoCell(r)); cell(tr, icLlamCell(r)); cell(tr, icLinkCell(r));
+    tb.append(tr);
   });
 }
 const cuentaLink = (r) => { const a = el("a", "acc-link", r.cuenta); a.href = "https://app.hubspot.com/contacts/" + HS_PORTAL + "/record/0-5/" + encodeURIComponent(r.ticket_id); a.target = "_blank"; a.rel = "noopener"; a.title = "Abrir el ticket en HubSpot"; a.onclick = (e) => e.stopPropagation(); return a; };
@@ -963,7 +968,52 @@ function drillBox(box, titulo, explica, cols, rows, cerrar, onRow) {
   if (!rows.length) filaVacia(tb, cols.length, "Sin cuentas.");
   t.append(th, tb); wrap.append(t); d.append(wrap); box.append(d);
 }
-const COLS_ACT = [["Cuenta", cuentaLink, "acc"], ["Ejecutivo", (r) => r.ejecutivo], ["Inicio", (r) => fecha(r.ingreso)], ["1.ª transacción", (r) => fecha(r.primera_tx)], ["Días", (r) => el("span", "days ok", int(r.dias)), "n"], ["Ticket", (r) => hsLink(r.ticket_id)]];
+// ---------- Intercom: último contacto y llamadas antes de activar ----------
+const icCache = new Map(); // ticket_id -> {status, data}
+let icCola = null;
+function pedirIntercom(ids) {
+  const faltan = ids.filter((id) => !icCache.has(id));
+  if (!faltan.length) return;
+  faltan.forEach((id) => icCache.set(id, { status: "loading" }));
+  clearTimeout(icCola);
+  icCola = setTimeout(async () => {
+    const pend = [...icCache.entries()].filter(([, v]) => v.status === "loading" && !v.enviado).map(([k]) => k);
+    pend.forEach((id) => { icCache.get(id).enviado = true; });
+    for (let i = 0; i < pend.length; i += 60) {
+      const lote = pend.slice(i, i + 60);
+      const { data, error } = await sb.functions.invoke("act-intercom", { body: { ticket_ids: lote } });
+      lote.forEach((id) => icCache.set(id, error ? { status: "error" } : { status: "ok", data: (data && data.cuentas && data.cuentas[id]) || null }));
+    }
+    tablaActivadas($("tActivadas"), activadasMes()); renderDrills();
+  }, 150);
+}
+const icUltimoCell = (r) => {
+  const c = icCache.get(r.ticket_id);
+  if (!c || c.status === "loading") return el("span", "muted", "…");
+  if (c.status === "error") return el("span", "muted", "Sin datos");
+  const d = c.data; if (!d || !d.ultimo_contacto) return el("span", "muted", d && d.contactos ? "Sin contacto" : "No está en Intercom");
+  const f = String(d.ultimo_contacto).slice(0, 10);
+  const w = el("div", "ultc"); w.append(fecha(f), el("small", null, r.primera_tx && f <= r.primera_tx ? "antes de activar" : "después de activar")); return w;
+};
+const icLlamCell = (r) => {
+  const c = icCache.get(r.ticket_id);
+  if (!c || c.status !== "ok" || !c.data) return el("span", "muted", c && c.status === "loading" ? "…" : "—");
+  const d = c.data;
+  if (!d.llamadas_previas) return el("span", "no", "Sin llamadas");
+  const w = el("div", "ultc");
+  const ej = d.llamadas_ejecutivo || 0, otras = d.llamadas_previas - ej;
+  w.append(el("span", ej ? "yes" : "no", ej ? int(ej) + (ej === 1 ? " del ejecutivo" : " del ejecutivo") : "0 del ejecutivo"));
+  if (otras) w.append(el("small", null, int(otras) + " de " + ((d.otros || []).join(", ") || "otros")));
+  w.title = int(d.llamadas_previas) + " llamadas, " + int(d.llamadas_atendidas) + " atendidas. Última: " + fmtDT(d.ultima_llamada_previa) + (d.ultima_llamada_por ? " · " + d.ultima_llamada_por : "");
+  return w;
+};
+const icLinkCell = (r) => {
+  const c = icCache.get(r.ticket_id);
+  if (!c || c.status !== "ok" || !c.data || !httpsOk(c.data.url)) return el("span", "muted", c && c.status === "loading" ? "…" : "—");
+  const a = el("a", "lnk", "Conversaciones ↗"); a.href = c.data.url; a.target = "_blank"; a.rel = "noopener"; a.onclick = (e) => e.stopPropagation(); return a;
+};
+const COLS_ACT = [["Cuenta", cuentaLink, "acc"], ["Ejecutivo", (r) => r.ejecutivo], ["Inicio", (r) => fecha(r.ingreso)], ["1.ª transacción", (r) => fecha(r.primera_tx)], ["Días", (r) => el("span", "days ok", int(r.dias)), "n"],
+  ["Últ. contacto Intercom", icUltimoCell], ["Llamadas antes de activar", icLlamCell], ["Intercom", icLinkCell]];
 function renderDrills() {
   const act = activadasMes();
   const cuentas = (n) => n === 1 ? "1 cuenta activada" : int(n) + " cuentas activadas";
@@ -985,7 +1035,7 @@ function renderKpiDrill() {
   const m = mesLabel(st.mes);
   if (st.kpi === "act" || st.kpi === "pago") {
     const rows = activadasMes();
-    const cols = st.kpi === "pago" ? [...COLS_ACT.slice(0, 5), ["Cobro", () => money(VALOR), "n"], COLS_ACT[5]] : COLS_ACT;
+    const cols = st.kpi === "pago" ? [...COLS_ACT.slice(0, 5), ["Cobro", () => money(VALOR), "n"], ...COLS_ACT.slice(5)] : COLS_ACT;
     drillBox(box, (st.kpi === "pago" ? "Cobro estimado: " + money(rows.length * VALOR) + " · " : "") + int(rows.length) + " cuentas activadas en " + m,
       "Hicieron su primera transacción con Fudo Pagos en " + m + ", a 30 días o menos de entrar a Bienvenida. Cada una suma $15.000.", cols, rows, cerrar);
   } else if (st.kpi === "pct") {
