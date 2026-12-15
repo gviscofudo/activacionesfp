@@ -232,6 +232,9 @@ table.t{width:100%;border-collapse:collapse}
 .msg .foot{padding:10px 12px;margin:0}
 .btn.wa{background:var(--wa)}
 .aviso{margin:0;padding:0 12px 10px;font-size:12.5px;color:var(--warn);font-weight:600}
+.aviso.ok{color:var(--ok)}.aviso.err{color:var(--bad)}.aviso.wait{color:#5B6070}
+.btn.wa.confirmar{background:#F26B21;border-color:#F26B21}
+.tag.hsm{background:#E7F6EF;color:#1C9A6B}
 @media (max-width:900px){.cont{grid-template-columns:1fr}.detail{position:static;order:-1;max-height:none}.search{margin-left:0;width:100%}}
 
 .reglas{margin-top:22px;font-size:12.5px;color:var(--ink-3)}
@@ -556,8 +559,8 @@ header.top h1{font-size:22px;letter-spacing:-.02em}
             <label class="msg-chk"><input type="radio" name="hsm" value="docs"><span><b>Contacto para cuentas con documentación pendiente</b><small>Recuerda cargar o corregir la documentación de Fudo Pagos.</small></span></label>
           </div>
           <div class="msg-prev"><p id="hsmEtiqueta">Vista previa del mensaje</p><div class="bubble empty" id="hsmPrev">Elegí un mensaje para ver cómo le llega al cliente.</div><div class="wa-btns" id="hsmBotones"></div></div>
-          <div class="foot"><span class="small muted">Vista previa</span><button type="button" class="btn wa" id="hsmEnviar" disabled>Enviar mensaje</button></div>
-          <p class="aviso" id="hsmAviso" hidden>Vista previa: el envío de HSM todavía no está conectado. No se mandó ningún mensaje.</p>
+          <div class="foot"><span class="small muted" id="hsmNota">Vista previa</span><button type="button" class="btn wa" id="hsmEnviar" disabled>Enviar mensaje</button></div>
+          <p class="aviso" id="hsmAviso" hidden></p>
         </section>
       </aside>
     </div>
@@ -1137,7 +1140,7 @@ async function abrirDetalle(id) {
   st.ticket = id; $("detalle").hidden = false;
   notaEstado = { k: "", msg: "" }; $("notaTxt").value = ""; document.querySelectorAll('input[name="res"]').forEach((x) => { x.checked = false; });
   { const g = gestion.get(id); $("notaProx").value = g && g.proximo ? String(g.proximo).slice(0, 10) : ""; }
-  $("hsmAviso").hidden = true;
+  hsmPaso = { k: "", ticket: "", reenviar: false }; hsmMsg("");
   const t = ticketSel(); const tipo = t ? tipoPend(t) : null;
   const sug = tipo === "Listo para activar" ? "listo" : (tipo === "Carga de documentos" || tipo === "Registro a modificar") ? "docs" : "";
   document.querySelectorAll('input[name="hsm"]').forEach((r) => { r.checked = !!sug && r.value === sug; });
@@ -1247,11 +1250,14 @@ function renderNota() {
   notas.forEach((n) => {
     const li = el("li");
     li.append(el("div", "when", fmtDT(n.fecha) + " · " + (n.por_nombre || n.por_email)));
+    if (n.hsm) { const w = el("div", "what", "Mensaje de WhatsApp (HSM)"); w.append(el("span", "tag hsm", n.hsm === "listo" ? "Activación" : "Documentación")); li.append(w); }
     if (n.resultado) { const w = el("div", "what", n.resultado); if (n.intento) w.append(el("span", "tag", "Intento " + n.intento)); li.append(w); }
     if (n.proximo) li.append(el("div", "small", "Próximo contacto: " + fecha(String(n.proximo).slice(0, 10))));
-    if (n.notas) li.append(el("div", "nt", n.notas));
-    if (n.hs_estado === "error") li.append(el("div", "estado err", "No se guardó en HubSpot: " + (n.hs_detalle || "")));
-    else if (n.hs_estado === "ok") li.append(el("div", "estado ok", "Guardada en HubSpot"));
+    if (n.notas && !n.hsm) li.append(el("div", "nt", n.notas));
+    if (n.hsm && n.hs_estado === "ok") li.append(el("div", "estado ok", "Flujo activado en HubSpot"));
+    else if (n.hsm && n.hs_estado === "enviando") li.append(el("div", "estado wait", "Enviando…"));
+    else if (n.hs_estado === "error") li.append(el("div", "estado err", "No se guardó en HubSpot: " + (n.hs_detalle || "")));
+    else if (n.hs_estado === "ok" && !n.hsm) li.append(el("div", "estado ok", "Guardada en HubSpot"));
     h.append(li);
   });
 }
@@ -1261,7 +1267,7 @@ async function loadNotas() {
   if (st.ticket !== id) return;
   notas = data || []; renderNota();
 }
-document.addEventListener("change", (ev) => { if (ev.target && ev.target.name === "res") renderNota(); if (ev.target && ev.target.name === "hsm") { $("hsmAviso").hidden = true; renderHsm(); } });
+document.addEventListener("change", (ev) => { if (ev.target && ev.target.name === "res") renderNota(); if (ev.target && ev.target.name === "hsm") { hsmPaso = { k: "", ticket: "", reenviar: false }; hsmMsg(""); renderHsm(); } });
 $("notaTxt").addEventListener("input", renderNota);
 $("notaProx").addEventListener("input", renderNota);
 document.querySelectorAll(".prox .mini").forEach((b) => b.onclick = () => { const n = Number(b.dataset.dias); $("notaProx").value = n ? addDias(hoyISO(), n) : ""; renderNota(); });
@@ -1281,7 +1287,7 @@ $("notaGuardar").onclick = async () => {
 // ---------- HSM (vista previa) ----------
 function renderHsm() {
   const sel = (document.querySelector('input[name="hsm"]:checked') || {}).value;
-  $("hsmEnviar").disabled = !sel;
+  hsmBoton();
   const b = $("hsmPrev"), bt = $("hsmBotones"), et = $("hsmEtiqueta");
   bt.replaceChildren();
   if (!sel) { b.textContent = "Elegí un mensaje para ver cómo le llega al cliente."; b.classList.add("empty"); et.textContent = "Vista previa del mensaje"; return; }
@@ -1301,7 +1307,43 @@ function renderHsm() {
   });
   (m.botones || []).forEach((x) => bt.append(el("span", "wa-btn", x)));
 }
-$("hsmEnviar").onclick = () => { $("hsmAviso").hidden = false; };
+// Envío: solo el de activación está conectado (marca en Sí la propiedad del negocio que dispara el flujo)
+const HSM_CONECTADO = { listo: true };
+var hsmPaso = { k: "", ticket: "", reenviar: false }, hsmTimer = null, hsmEnviando = false;
+function hsmMsg(txt, k) { const a = $("hsmAviso"); a.hidden = !txt; a.textContent = txt || ""; a.className = "aviso" + (k ? " " + k : ""); }
+function hsmBoton() {
+  const sel = (document.querySelector('input[name="hsm"]:checked') || {}).value;
+  const t = ticketSel(); const det = t && detalles.get(t.ticket_id); const f = det && det.status === "ok" ? fpPrincipal(det.data) : null;
+  const btn = $("hsmEnviar"), nota = $("hsmNota");
+  const conf = hsmPaso.k === "confirmar" && t && hsmPaso.ticket === t.ticket_id;
+  btn.textContent = hsmEnviando ? "Enviando…" : conf ? (hsmPaso.reenviar ? "Confirmar reenvío" : "Confirmar envío") : hsmPaso.k === "ya" && t && hsmPaso.ticket === t.ticket_id ? "Reenviar mensaje" : "Enviar mensaje";
+  btn.classList.toggle("confirmar", !!conf);
+  btn.disabled = hsmEnviando || !sel || !HSM_CONECTADO[sel] || !f || !(t && t.deal_id);
+  nota.textContent = !sel ? "Vista previa" : !HSM_CONECTADO[sel] ? "Vista previa · este mensaje todavía no se envía desde acá"
+    : !t || !t.deal_id ? "La cuenta no tiene negocio en HubSpot" : !f ? "Sin ticket de Fudo Pagos" : conf ? "Tocá de nuevo para confirmar" : "Dispara el flujo de WhatsApp desde HubSpot";
+}
+$("hsmEnviar").onclick = async () => {
+  const sel = (document.querySelector('input[name="hsm"]:checked') || {}).value;
+  const t = ticketSel(); const det = t && detalles.get(t.ticket_id); const f = det && det.status === "ok" ? fpPrincipal(det.data) : null;
+  if (!sel || !HSM_CONECTADO[sel] || !t || !f || hsmEnviando) return;
+  if (!(hsmPaso.k === "confirmar" && hsmPaso.ticket === t.ticket_id)) {
+    hsmPaso = { k: "confirmar", ticket: t.ticket_id, reenviar: hsmPaso.k === "ya" && hsmPaso.ticket === t.ticket_id };
+    hsmMsg(hsmPaso.reenviar ? "Este mensaje ya se envió a " + t.cuenta + ". ¿Lo mandamos de nuevo?" : "Se va a enviar el mensaje de activación por WhatsApp a " + t.cuenta + ".", "wait");
+    clearTimeout(hsmTimer); hsmTimer = setTimeout(() => { if (hsmPaso.k === "confirmar") { hsmPaso = { k: hsmPaso.reenviar ? "ya" : "", ticket: hsmPaso.ticket, reenviar: false }; hsmMsg(""); hsmBoton(); } }, 8000);
+    hsmBoton(); return;
+  }
+  clearTimeout(hsmTimer);
+  const reenviar = hsmPaso.reenviar; hsmEnviando = true; hsmMsg("Enviando…", "wait"); hsmBoton();
+  const { error } = await sb.functions.invoke("act-hsm", { body: { ticket_id: t.ticket_id, fp_ticket: f.fp_ticket, tipo: sel, reenviar } });
+  hsmEnviando = false;
+  if (!error) { hsmPaso = { k: "", ticket: "", reenviar: false }; hsmMsg("Listo: se activó el flujo del mensaje de activación en HubSpot. Quedó registrado en el historial y como nota en el ticket de Fudo Pagos.", "ok"); }
+  else {
+    const msg = await fnError(error);
+    if (/ya estaba enviado/i.test(msg)) { hsmPaso = { k: "ya", ticket: t.ticket_id, reenviar: false }; hsmMsg("Este mensaje ya se había enviado a la cuenta. Si querés mandarlo de nuevo, tocá «Reenviar mensaje».", "wait"); }
+    else { hsmPaso = { k: "", ticket: "", reenviar: false }; hsmMsg("No se pudo enviar: " + msg, "err"); }
+  }
+  hsmBoton(); loadNotas();
+};
 
 // ---------- Paneles y pestañas ----------
 function aplicarVista() {
