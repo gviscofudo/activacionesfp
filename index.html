@@ -317,6 +317,10 @@ header.top h1{font-size:22px;letter-spacing:-.02em}
 .card,.tablebox,.kpi,.fbar,.detail,#kpiDrill .drill{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1)}
 .card{padding:18px 20px}
 .card h2,.h2{font-size:14px;font-weight:600;letter-spacing:-.01em;margin-bottom:12px}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.agr{display:inline-flex;background:var(--surface-2,#F3F4F6);border-radius:9px;padding:3px;gap:2px;margin-bottom:10px}
+.agr button{appearance:none;border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-3,#6B7080);padding:5px 12px;border-radius:7px;cursor:pointer}
+.agr button.on{background:#fff;color:var(--ink,#1F2330);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .grid2{gap:14px;margin-bottom:14px}
 
 /* KPIs */
@@ -482,7 +486,8 @@ header.top h1{font-size:22px;letter-spacing:-.02em}
     </div>
     <div id="kpiDrill"></div>
     <div class="grid2">
-      <div class="card"><h2>Activaciones por día<span class="info" tabindex="0" data-tip="Cuántas cuentas hicieron su primera transacción cada día del mes, dentro de sus 30 días. Tocá una barra para ver qué cuentas son.">i</span></h2><div class="chart" id="cDiario"></div><div id="lDiario"></div></div>
+      <div class="card"><div class="card-top"><h2>Seguimiento de activaciones<span class="info" tabindex="0" data-tip="Cuántas cuentas hicieron su primera transacción dentro de sus 30 días, agrupadas por día o semana del mes elegido, o por mes. Tocá una barra para ver qué cuentas son.">i</span></h2>
+        <div class="agr" role="tablist" aria-label="Agrupar por"><button type="button" data-agr="dia" class="on">Día</button><button type="button" data-agr="semana">Semana</button><button type="button" data-agr="mes">Mes</button></div></div><div class="chart" id="cDiario"></div><div id="lDiario"></div></div>
       <div class="card"><h2>% de activación por ejecutivo<span class="info" tabindex="0" data-tip="Por ejecutivo: de sus cuentas cuyo plazo de 30 días termina en el mes, qué porcentaje activó a tiempo. Es de referencia.">i</span></h2><div class="chart" id="cPct"></div></div>
     </div>
     <nav class="tabs" role="tablist" aria-label="Vistas del seguimiento">
@@ -696,7 +701,7 @@ function liquidar(v, mes) {
 
 // ---------- Estado ----------
 let me = null, meRow = null, tickets = [], started = false;
-const st = { fProx: "", fRes: "", fEtOb: "", fPlazo: "", pdOcultas: new Set(), kpi: "", main: "seguimiento", sub: "activaciones", mes: mesActual(), ej: "", q: "", dia: "", actDia: "", actEj: "", ticket: "" };
+const st = { fProx: "", fRes: "", fEtOb: "", fPlazo: "", pdOcultas: new Set(), kpi: "", main: "seguimiento", sub: "activaciones", mes: mesActual(), ej: "", q: "", dia: "", actDia: "", agr: "dia", actEj: "", ticket: "" };
 const detalles = new Map(); // ticket_id -> {status, data, error}
 let gestion = new Map(), notas = [], notaEstado = { k: "", msg: "" }, guardando = false;
 
@@ -785,6 +790,35 @@ function activadasMes() {
     .map((t) => ({ ...t, dias: dias(t.ingreso, t.primera_tx) }))
     .sort((a, b) => d3.descending(a.primera_tx, b.primera_tx));
 }
+function activadasRango(desde, hasta) {
+  return filtrados().filter((t) => enPlazo(t) && t.primera_tx >= desde && t.primera_tx <= hasta)
+    .map((t) => ({ ...t, dias: dias(t.ingreso, t.primera_tx) }))
+    .sort((a, b) => d3.descending(a.primera_tx, b.primera_tx));
+}
+const ddmm = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+// Barras del gráfico de seguimiento según la agrupación elegida
+function gruposSeguimiento() {
+  const ini = st.mes + "-01", fin = finMes(st.mes), rows = [];
+  if (st.agr === "dia") {
+    for (let d = ini; d <= fin; d = addDias(d, 1)) rows.push({ key: d, desde: d, hasta: d, tick: d.slice(8, 10), label: fecha(d), titulo: "el " + fecha(d) });
+  } else if (st.agr === "semana") {
+    let d = ini;
+    while (d <= fin) {
+      const dow = (new Date(d + "T00:00:00Z").getUTCDay() + 6) % 7; // lunes = 0
+      let h = addDias(d, 6 - dow); if (h > fin) h = fin;
+      rows.push({ key: d, desde: d, hasta: h, tick: ddmm(d) + "–" + ddmm(h), label: "Semana del " + ddmm(d) + " al " + ddmm(h), titulo: "en la semana del " + ddmm(d) + " al " + ddmm(h) });
+      d = addDias(h, 1);
+    }
+  } else {
+    const prim = d3.min(tickets.filter((t) => t.primera_tx), (t) => t.primera_tx.slice(0, 7)) || st.mes;
+    let [y, m] = st.mes.split("-").map(Number); const ms = [];
+    for (let i = 0; i < 12; i++) { const c = y + "-" + String(m).padStart(2, "0"); if (c < prim && ms.length) break; ms.unshift(c); m--; if (!m) { m = 12; y--; } }
+    ms.forEach((c) => { const nm = mesLabel(c); rows.push({ key: c, desde: c + "-01", hasta: finMes(c), tick: nm.slice(0, 3) + " " + c.slice(2, 4), label: nm[0].toUpperCase() + nm.slice(1), titulo: "en " + nm }); });
+  }
+  const v = filtrados().filter(enPlazo);
+  rows.forEach((r) => { r.activadas = v.filter((t) => t.primera_tx >= r.desde && t.primera_tx <= r.hasta).length; });
+  return rows;
+}
 function pendientesBase() { return filtrados().filter(paraContactar); }
 function contactar() {
   const hoy = hoyISO(), q = st.q.trim().toLowerCase();
@@ -866,26 +900,33 @@ function hBars(box, rows, o) {
 }
 function renderDiario() {
   const box = $("cDiario");
-  const fin = finMes(st.mes);
-  const c = d3.rollup(filtrados().filter((t) => enPlazo(t) && t.primera_tx.slice(0, 7) === st.mes), (v) => v.length, (t) => t.primera_tx);
-  const rows = []; for (let d = st.mes + "-01"; d <= fin; d = addDias(d, 1)) rows.push({ fecha: d, activadas: c.get(d) || 0 });
+  const rows = gruposSeguimiento();
   const W = Math.max(280, box.clientWidth || 600), H = 220, m = { t: 16, r: 8, b: 26, l: 28 };
   box.replaceChildren();
-  const svg = d3.select(box).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", "Activaciones en plazo por día del mes");
+  const svg = d3.select(box).append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", "Seguimiento de activaciones en plazo");
   const tt = tipOf(box, W);
-  const x = d3.scaleBand().domain(rows.map((r) => r.fecha)).range([m.l, W - m.r]).padding(0.2);
+  const x = d3.scaleBand().domain(rows.map((r) => r.key)).range([m.l, W - m.r]).padding(st.agr === "dia" ? 0.2 : 0.35);
   const y = d3.scaleLinear().domain([0, Math.max(3, d3.max(rows, (r) => r.activadas))]).nice().range([H - m.b, m.t]);
   svg.append("g").attr("class", "gridl").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat("")).call((g) => g.select(".domain").remove());
-  const step = W < 420 ? 7 : 3;
-  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.filter((r, i) => i % step === 0).map((r) => r.fecha)).tickFormat((s) => s.slice(8, 10)).tickSizeOuter(0));
+  const step = st.agr === "dia" ? (W < 420 ? 7 : 3) : (st.agr === "mes" && W < 420 && rows.length > 6 ? 2 : 1);
+  const tick = new Map(rows.map((r) => [r.key, r.tick]));
+  svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.filter((r, i) => i % step === 0).map((r) => r.key)).tickFormat((k) => tick.get(k)).tickSizeOuter(0));
   svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("d")));
-  svg.append("g").selectAll("rect").data(rows).join("rect")
-    .attr("x", (r) => x(r.fecha)).attr("width", x.bandwidth()).attr("y", (r) => y(r.activadas)).attr("height", (r) => y(0) - y(r.activadas)).attr("rx", 3)
-    .style("fill", COLORS[0]).style("opacity", (r) => !st.actDia || r.fecha === st.actDia ? 1 : 0.35).style("cursor", (r) => r.activadas ? "pointer" : null)
-    .on("mousemove", (ev, r) => tt.show(ev, [fecha(r.fecha), r.activadas + " activadas en plazo"].concat(r.activadas ? ["Clic para ver las cuentas"] : [])))
+  const bars = svg.append("g").selectAll("g").data(rows).join("g");
+  bars.append("rect")
+    .attr("x", (r) => x(r.key)).attr("width", x.bandwidth()).attr("y", (r) => y(r.activadas)).attr("height", (r) => y(0) - y(r.activadas)).attr("rx", 3)
+    .style("fill", COLORS[0]).style("opacity", (r) => !st.actDia || r.key === st.actDia ? 1 : 0.35).style("cursor", (r) => r.activadas ? "pointer" : null)
+    .on("mousemove", (ev, r) => tt.show(ev, [r.label, r.activadas + " activadas en plazo"].concat(r.activadas ? ["Clic para ver las cuentas"] : [])))
     .on("mouseleave", tt.hide)
-    .on("click", (ev, r) => { if (r.activadas || st.actDia === r.fecha) { st.actDia = st.actDia === r.fecha ? "" : r.fecha; renderDiario(); renderDrills(); } });
+    .on("click", (ev, r) => { if (r.activadas || st.actDia === r.key) { st.actDia = st.actDia === r.key ? "" : r.key; renderDiario(); renderDrills(); } });
+  if (st.agr !== "dia") bars.filter((r) => r.activadas > 0).append("text").attr("class", "val").attr("text-anchor", "middle")
+    .attr("x", (r) => x(r.key) + x.bandwidth() / 2).attr("y", (r) => y(r.activadas) - 5).text((r) => int(r.activadas));
 }
+document.querySelectorAll(".agr button").forEach((b) => b.onclick = () => {
+  st.agr = b.dataset.agr; st.actDia = "";
+  document.querySelectorAll(".agr button").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
+  renderDiario(); renderDrills();
+});
 function renderPend() {
   const box = $("cPend"), hoy = hoyISO(), tope = 45;
   const v = filtrados().filter(esPendiente);
@@ -1033,8 +1074,10 @@ const COLS_ACT = [["Cuenta", cuentaLink, "acc"], ["Ejecutivo", (r) => r.ejecutiv
 function renderDrills() {
   const act = activadasMes();
   const cuentas = (n) => n === 1 ? "1 cuenta activada" : int(n) + " cuentas activadas";
-  const rd = st.actDia ? act.filter((r) => r.primera_tx === st.actDia) : [];
-  drillBox($("lDiario"), st.actDia ? cuentas(rd.length) + " el " + fecha(st.actDia) : "", "", COLS_ACT, rd, () => { st.actDia = ""; renderDiario(); renderDrills(); });
+  const gsel = st.actDia ? gruposSeguimiento().find((g) => g.key === st.actDia) : null;
+  const rd = gsel ? activadasRango(gsel.desde, gsel.hasta) : [];
+  if (rd.length) pedirIntercom(rd.map((r) => r.ticket_id));
+  drillBox($("lDiario"), gsel ? cuentas(rd.length) + " " + gsel.titulo : "", "", COLS_ACT, rd, () => { st.actDia = ""; renderDiario(); renderDrills(); });
   const re = st.actEj ? act.filter((r) => r.ejecutivo === st.actEj) : [];
   drillBox($("lActEj"), st.actEj ? cuentas(re.length) + " · " + st.actEj : "", "", COLS_ACT, re, () => { st.actEj = ""; renderCharts(); renderDrills(); });
   renderKpiDrill();
